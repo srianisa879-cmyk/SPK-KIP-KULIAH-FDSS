@@ -78,22 +78,122 @@ if menu == "Beranda":
 
     st.success("Kerangka aplikasi berhasil dijalankan.")
 
+
 elif menu == "Portal Publik":
 
     st.header("🌐 Portal Publik")
-    st.write("Portal informasi dan pencarian status pendaftaran.")
+    st.write(
+        "Informasi statistik dan pencarian status "
+        "pendaftaran KIP Kuliah."
+    )
 
-elif menu == "Portal Pendaftar":
+    st.divider()
 
-    st.header("📝 Portal Pendaftar")
-    st.write("Portal registrasi dan pembaruan data pendaftar.")
+    # MEMERIKSA DATABASE
+    if not os.path.exists(DB_PATH):
+        st.error("Database belum tersedia.")
+        st.stop()
 
-elif menu == "Portal Operator":
+    conn = get_connection()
 
-    st.header("🧑‍💻 Portal Operator")
-    st.write("Portal verifikasi dan evaluasi data pendaftar.")
+    # 1. STATISTIK PENDAFTAR
+    total_pendaftar = pd.read_sql_query(
+        "SELECT COUNT(*) AS total FROM calon_pendaftar",
+        conn
+    )["total"].iloc[0]
 
-elif menu == "Portal Admin":
+    total_dinilai = pd.read_sql_query(
+        "SELECT COUNT(*) AS total FROM hasil_evaluasi_fdss",
+        conn
+    )["total"].iloc[0]
 
-    st.header("⚙️ Portal Admin")
-    st.write("Portal pengaturan sistem dan evaluasi FDSS.")
+    total_nominasi = pd.read_sql_query(
+        "SELECT COUNT(*) AS total FROM calon_penerima",
+        conn
+    )["total"].iloc[0]
+
+    st.subheader("📊 Statistik Pendaftaran")
+
+    col1, col2, col3 = st.columns(3)
+
+    col1.metric("Total Pendaftar", total_pendaftar)
+    col2.metric("Sudah Dievaluasi", total_dinilai)
+    col3.metric("Nominasi Penerima", total_nominasi)
+
+    st.divider()
+
+    # 2. GRAFIK DISTRIBUSI KEPUTUSAN FDSS
+    st.subheader("📈 Distribusi Keputusan FDSS")
+
+    distribusi = pd.read_sql_query("""
+        SELECT
+            kategori_keputusan,
+            COUNT(*) AS jumlah
+        FROM hasil_evaluasi_fdss
+        GROUP BY kategori_keputusan
+        ORDER BY jumlah DESC
+    """, conn)
+
+    if not distribusi.empty:
+        st.bar_chart(
+            distribusi.set_index("kategori_keputusan")
+        )
+        st.dataframe(
+            distribusi,
+            use_container_width=True,
+            hide_index=True
+        )
+    else:
+        st.info("Belum ada hasil evaluasi FDSS.")
+
+    st.divider()
+
+    # 3. PENCARIAN STATUS PENDAFTARAN
+    st.subheader("🔎 Cari Status Pendaftaran")
+
+    nomor = st.text_input(
+        "Masukkan Nomor Pendaftaran",
+        placeholder="Contoh: KIP2026-0001"
+    )
+
+    if st.button("Cari Status"):
+        if not nomor.strip():
+            st.warning("Masukkan nomor pendaftaran terlebih dahulu.")
+        else:
+            hasil = pd.read_sql_query("""
+                SELECT
+                    p.no_pendaftaran,
+                    h.kategori_keputusan,
+                    h.indeks_fuzzy
+                FROM calon_pendaftar p
+                LEFT JOIN hasil_evaluasi_fdss h
+                    ON p.no_pendaftaran = h.no_pendaftaran
+                WHERE p.no_pendaftaran = ?
+            """, conn, params=(nomor.strip(),))
+
+            if hasil.empty:
+                st.error("Nomor pendaftaran tidak ditemukan.")
+            else:
+                data = hasil.iloc[0]
+
+                st.success("Data pendaftaran ditemukan.")
+
+                st.write(
+                    "**Nomor Pendaftaran:**",
+                    data["no_pendaftaran"]
+                )
+
+                if pd.isna(data["kategori_keputusan"]):
+                    st.info("Pendaftaran belum dievaluasi.")
+                else:
+                    st.write(
+                        "**Kategori Keputusan:**",
+                        data["kategori_keputusan"]
+                    )
+                    st.write(
+                        "**Indeks Fuzzy:**",
+                        f"{data['indeks_fuzzy']:.4f}"
+                    )
+
+    conn.close()
+
