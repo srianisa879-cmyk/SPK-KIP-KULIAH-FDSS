@@ -17,7 +17,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 DB_PATH = os.path.join(
     BASE_DIR,
-    "data_kip_publik.db"
+    "data_kip_operasional.db"
 
 )
 
