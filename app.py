@@ -201,3 +201,145 @@ elif menu == "Portal Publik":
 
     conn.close()
 
+# ==========================================
+# PORTAL PENDAFTAR
+# ==========================================
+
+elif menu == "Portal Pendaftar":
+
+    st.header("📝 Portal Pendaftar")
+    st.write(
+        "Formulir pendaftaran calon mahasiswa "
+        "penerima KIP Kuliah."
+    )
+
+    st.divider()
+
+    if not os.path.exists(OPERATIONAL_DB_PATH):
+        st.error("Database operasional belum tersedia.")
+        st.stop()
+
+    conn = get_operational_connection()
+
+    st.subheader("📋 Formulir Registrasi")
+
+    with st.form("form_registrasi"):
+
+        st.markdown("**A. Identitas Calon Mahasiswa**")
+
+        nama = st.text_input("Nama Lengkap")
+        nik = st.text_input("NIK", max_chars=16)
+        sekolah = st.text_input("Asal Sekolah")
+
+        prodi = st.selectbox(
+            "Program Studi",
+            [
+                "Informatika",
+                "Sistem Informasi",
+                "Manajemen",
+                "Akuntansi",
+                "Bisnis Digital"
+            ]
+        )
+
+        st.markdown("**B. Informasi Awal**")
+
+        username = st.text_input("Username")
+        password = st.text_input(
+            "Password",
+            type="password"
+        )
+
+        konfirmasi = st.text_input(
+            "Konfirmasi Password",
+            type="password"
+        )
+
+        submit = st.form_submit_button(
+            "Daftar Sekarang"
+        )
+
+    if submit:
+
+        if not nama or not nik or not sekolah:
+            st.warning("Lengkapi identitas terlebih dahulu.")
+
+        elif len(nik) != 16 or not nik.isdigit():
+            st.warning("NIK harus terdiri dari 16 angka.")
+
+        elif not username or not password:
+            st.warning("Username dan password wajib diisi.")
+
+        elif password != konfirmasi:
+            st.error("Konfirmasi password tidak cocok.")
+
+        else:
+            import hashlib
+            from datetime import datetime
+
+            nomor = (
+                "KIP2027-"
+                + datetime.now().strftime("%Y%m%d%H%M%S")
+            )
+
+            password_hash = hashlib.sha256(
+                password.encode()
+            ).hexdigest()
+
+            try:
+
+                conn.execute("""
+                    INSERT INTO calon_pendaftar (
+                        no_pendaftaran,
+                        nik,
+                        nama_siswa,
+                        asal_sekolah,
+                        prodi,
+                        updated_at
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?)
+                """, (
+                    nomor,
+                    nik,
+                    nama,
+                    sekolah,
+                    prodi,
+                    datetime.now().isoformat()
+                ))
+
+                conn.execute("""
+                    INSERT INTO users (
+                        username,
+                        password_hash,
+                        nama_lengkap,
+                        role,
+                        no_pendaftaran,
+                        created_at
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?)
+                """, (
+                    username,
+                    password_hash,
+                    nama,
+                    "pendaftar",
+                    nomor,
+                    datetime.now().isoformat()
+                ))
+
+                conn.commit()
+
+                st.success(
+                    "Registrasi berhasil!"
+                )
+
+                st.info(
+                    f"Nomor pendaftaran kamu: {nomor}"
+                )
+
+            except sqlite3.IntegrityError:
+                conn.rollback()
+                st.error(
+                    "Username atau NIK sudah terdaftar."
+                )
+
+    conn.close()
