@@ -622,11 +622,167 @@ elif menu == "Portal Admin":
 
         st.divider()
 
+       
         # =====================================
-        # 5. PENETAPAN FINAL
+        # 5. PENETAPAN FINAL CALON PENERIMA
         # =====================================
 
-        st.subheader("Data Penetapan Final")
+        st.subheader("Penetapan Final Calon Penerima")
+
+        st.write(
+            "Admin dapat menetapkan atau menolak calon penerima "
+            "berdasarkan hasil rekomendasi sistem FDSS."
+        )
+
+        # Mengambil calon penerima yang belum memiliki
+        # catatan penetapan final
+        kandidat = pd.read_sql_query(
+            """
+            SELECT
+                cp.no_pendaftaran,
+                cp.nama_siswa,
+                cp.prodi,
+                cp.indeks_fuzzy,
+                cp.peringkat_prodi
+            FROM calon_penerima cp
+            LEFT JOIN penetapan_final pf
+                ON cp.no_pendaftaran = pf.no_pendaftaran
+            WHERE pf.no_pendaftaran IS NULL
+            ORDER BY cp.indeks_fuzzy DESC
+            """,
+            conn
+        )
+
+        if kandidat.empty:
+            st.info(
+                "Semua calon penerima rekomendasi sudah memiliki "
+                "catatan penetapan final."
+            )
+
+        else:
+            st.write("### Pilih Calon Penerima")
+
+            pilihan = st.selectbox(
+                "Nomor Pendaftaran",
+                kandidat["no_pendaftaran"].tolist()
+            )
+
+            calon = kandidat[
+                kandidat["no_pendaftaran"] == pilihan
+            ].iloc[0]
+
+            st.write("### Informasi Calon Penerima")
+
+            col1, col2 = st.columns(2)
+
+            col1.write("**Nama:** " + str(calon["nama_siswa"]))
+            col1.write("**Program Studi:** " + str(calon["prodi"]))
+
+            col2.write(
+                "**Indeks Fuzzy:** "
+                + str(calon["indeks_fuzzy"])
+            )
+
+            col2.write(
+                "**Peringkat Prodi:** "
+                + str(calon["peringkat_prodi"])
+            )
+
+            st.divider()
+
+            st.write("### Formulir Penetapan")
+
+            nomor_sk = st.text_input(
+                "Nomor Surat Keputusan (SK)",
+                placeholder="Masukkan nomor SK"
+            )
+
+            admin = st.text_input(
+                "Nama Admin yang Menetapkan",
+                placeholder="Masukkan nama admin"
+            )
+
+            status = st.selectbox(
+                "Keputusan Penetapan",
+                ["Ditetapkan", "Ditolak"]
+            )
+
+            if st.button("Simpan Penetapan Final"):
+
+                if not nomor_sk.strip():
+                    st.warning("Nomor SK wajib diisi.")
+
+                elif not admin.strip():
+                    st.warning("Nama admin wajib diisi.")
+
+                else:
+                    try:
+                        conn.execute(
+                            """
+                            INSERT INTO penetapan_final (
+                                nomor_sk,
+                                no_pendaftaran,
+                                nama_siswa,
+                                asal_sekolah,
+                                prodi,
+                                indeks_fuzzy,
+                                status_penetapan,
+                                ditetapkan_oleh,
+                                tanggal_penetapan
+                            )
+                            SELECT
+                                ?,
+                                cp.no_pendaftaran,
+                                cp.nama_siswa,
+                                cp.asal_sekolah,
+                                cp.prodi,
+                                cp.indeks_fuzzy,
+                                ?,
+                                ?,
+                                CURRENT_TIMESTAMP
+                            FROM calon_pendaftar cp
+                            WHERE cp.no_pendaftaran = ?
+                            """,
+                            (
+                                nomor_sk.strip(),
+                                status,
+                                admin.strip(),
+                                pilihan
+                            )
+                        )
+
+                        if conn.total_changes == 0:
+                            raise ValueError(
+                                "Data pendaftar tidak ditemukan."
+                            )
+
+                        conn.commit()
+
+                        st.success(
+                            "Penetapan final berhasil disimpan!"
+                        )
+                        st.rerun()
+
+                    except sqlite3.IntegrityError:
+                        conn.rollback()
+                        st.error(
+                            "Data penetapan sudah tersedia atau "
+                            "nomor SK tidak dapat digunakan."
+                        )
+
+                    except Exception as e:
+                        conn.rollback()
+                        st.error(
+                            f"Gagal menyimpan penetapan: {e}"
+                        )
+
+        st.divider()
+
+        # =====================================
+        # 6. RIWAYAT PENETAPAN FINAL
+        # =====================================
+
+        st.subheader("Riwayat Penetapan Final")
 
         penetapan = pd.read_sql_query(
             """
@@ -634,10 +790,10 @@ elif menu == "Portal Admin":
                 nomor_sk,
                 no_pendaftaran,
                 nama_siswa,
-                asal_sekolah,
                 prodi,
                 indeks_fuzzy,
                 status_penetapan,
+                ditetapkan_oleh,
                 tanggal_penetapan
             FROM penetapan_final
             ORDER BY tanggal_penetapan DESC
@@ -647,7 +803,7 @@ elif menu == "Portal Admin":
 
         if penetapan.empty:
             st.info(
-                "Belum ada data penetapan final penerima KIP Kuliah."
+                "Belum ada riwayat penetapan final."
             )
         else:
             st.dataframe(
