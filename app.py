@@ -94,11 +94,11 @@ elif menu == "Portal Publik":
     st.divider()
 
     # MEMERIKSA DATABASE
-    if not os.path.exists(DB_PATH):
+    if not os.path.exists(PUBLIC_DB_PATH):
         st.error("Database belum tersedia.")
         st.stop()
 
-    conn = get_connection()
+    conn = get_public_connection()
 
     # 1. STATISTIK PENDAFTAR
     total_pendaftar = pd.read_sql_query(
