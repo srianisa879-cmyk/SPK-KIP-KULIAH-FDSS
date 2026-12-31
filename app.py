@@ -343,3 +343,145 @@ elif menu == "Portal Pendaftar":
                 )
 
     conn.close()
+
+
+elif menu == "Portal Operator":
+
+    st.title("🧑‍💼 Portal Operator")
+    st.write("Kelola dan verifikasi data calon penerima KIP Kuliah.")
+
+    if not os.path.exists(OPERATIONAL_DB_PATH):
+        st.error("Database operasional belum tersedia.")
+    else:
+        conn = get_operational_connection()
+
+        # 1. Statistik pendaftar
+        total = pd.read_sql_query(
+            "SELECT COUNT(*) AS jumlah FROM calon_pendaftar",
+            conn
+        ).iloc[0]["jumlah"]
+
+        belum = pd.read_sql_query(
+            """SELECT COUNT(*) AS jumlah
+               FROM calon_pendaftar
+               WHERE status_verifikasi IS NULL
+               OR status_verifikasi = ''
+               OR status_verifikasi = 'Belum Diverifikasi'""",
+            conn
+        ).iloc[0]["jumlah"]
+
+        sudah = pd.read_sql_query(
+            """SELECT COUNT(*) AS jumlah
+               FROM calon_pendaftar
+               WHERE status_verifikasi = 'Terverifikasi'""",
+            conn
+        ).iloc[0]["jumlah"]
+
+        col1, col2, col3 = st.columns(3)
+        col1.metric("Total Pendaftar", total)
+        col2.metric("Belum Diverifikasi", belum)
+        col3.metric("Terverifikasi", sudah)
+
+        st.divider()
+
+        # 2. Pencarian pendaftar
+        st.subheader("Daftar Calon Pendaftar")
+
+        pencarian = st.text_input(
+            "Cari berdasarkan nama atau nomor pendaftaran"
+        )
+
+        query = """
+            SELECT
+                no_pendaftaran,
+                nama_siswa,
+                asal_sekolah,
+                prodi,
+                status_verifikasi
+            FROM calon_pendaftar
+        """
+
+        if pencarian:
+            query += """
+                WHERE no_pendaftaran LIKE ?
+                OR nama_siswa LIKE ?
+            """
+            parameter = (
+                f"%{pencarian}%",
+                f"%{pencarian}%"
+            )
+            data = pd.read_sql_query(query, conn, params=parameter)
+        else:
+            data = pd.read_sql_query(query, conn)
+
+        st.dataframe(data, use_container_width=True, hide_index=True)
+
+        st.divider()
+
+        # 3. Detail dan verifikasi
+        st.subheader("Verifikasi Data Pendaftar")
+
+        if not data.empty:
+            pilihan = st.selectbox(
+                "Pilih nomor pendaftaran",
+                data["no_pendaftaran"].tolist()
+            )
+
+            detail = pd.read_sql_query(
+                """SELECT * FROM calon_pendaftar
+                   WHERE no_pendaftaran = ?""",
+                conn,
+                params=(pilihan,)
+            )
+
+            st.write("### Detail Pendaftar")
+            st.dataframe(
+                detail.T.rename(columns={0: "Informasi"}),
+                use_container_width=True
+            )
+
+            status_lama = detail.iloc[0]["status_verifikasi"]
+
+            pilihan_status = [
+                "Belum Diverifikasi",
+                "Terverifikasi",
+                "Perlu Perbaikan"
+            ]
+
+            if status_lama not in pilihan_status:
+                status_lama = "Belum Diverifikasi"
+
+            status_baru = st.selectbox(
+                "Status Verifikasi",
+                pilihan_status,
+                index=pilihan_status.index(status_lama)
+            )
+
+            catatan_lama = detail.iloc[0]["catatan_operator"]
+
+            catatan = st.text_area(
+                "Catatan Operator",
+                value="" if pd.isna(catatan_lama) else str(catatan_lama)
+            )
+
+            if st.button("Simpan Hasil Verifikasi"):
+                conn.execute(
+                    """UPDATE calon_pendaftar
+                       SET status_verifikasi = ?,
+                           catatan_operator = ?,
+                           updated_at = CURRENT_TIMESTAMP
+                       WHERE no_pendaftaran = ?""",
+                    (status_baru, catatan, pilihan)
+                )
+
+                conn.commit()
+                conn.close()
+
+                st.success("Hasil verifikasi berhasil disimpan!")
+                st.rerun()
+        else:
+            st.info("Tidak ada data pendaftar yang ditemukan.")
+
+        if conn:
+            conn.close()
+
