@@ -485,3 +485,175 @@ elif menu == "Portal Operator":
         if conn:
             conn.close()
 
+
+elif menu == "Portal Admin":
+
+    st.title("🛡️ Portal Administrator")
+    st.write(
+        "Dashboard pengelolaan dan pemantauan "
+        "Sistem Pendukung Keputusan FDSS KIP Kuliah."
+    )
+
+    if not os.path.exists(OPERATIONAL_DB_PATH):
+        st.error("Database operasional belum tersedia.")
+
+    else:
+        conn = get_operational_connection()
+
+        # =====================================
+        # 1. STATISTIK SISTEM
+        # =====================================
+
+        st.subheader("Ringkasan Sistem")
+
+        total_user = pd.read_sql_query(
+            "SELECT COUNT(*) AS jumlah FROM users",
+            conn
+        ).iloc[0]["jumlah"]
+
+        total_pendaftar = pd.read_sql_query(
+            "SELECT COUNT(*) AS jumlah FROM calon_pendaftar",
+            conn
+        ).iloc[0]["jumlah"]
+
+        total_evaluasi = pd.read_sql_query(
+            "SELECT COUNT(*) AS jumlah FROM hasil_evaluasi_fdss",
+            conn
+        ).iloc[0]["jumlah"]
+
+        total_penerima = pd.read_sql_query(
+            "SELECT COUNT(*) AS jumlah FROM calon_penerima",
+            conn
+        ).iloc[0]["jumlah"]
+
+        col1, col2, col3, col4 = st.columns(4)
+
+        col1.metric("Total Pengguna", total_user)
+        col2.metric("Total Pendaftar", total_pendaftar)
+        col3.metric("Total Evaluasi", total_evaluasi)
+        col4.metric("Calon Penerima", total_penerima)
+
+        st.divider()
+
+        # =====================================
+        # 2. MANAJEMEN PENGGUNA
+        # =====================================
+
+        st.subheader("Manajemen Pengguna")
+
+        pengguna = pd.read_sql_query(
+            """
+            SELECT
+                user_id,
+                username,
+                nama_lengkap,
+                role,
+                no_pendaftaran,
+                created_at
+            FROM users
+            ORDER BY user_id
+            """,
+            conn
+        )
+
+        st.dataframe(
+            pengguna,
+            use_container_width=True,
+            hide_index=True
+        )
+
+        st.divider()
+
+        # =====================================
+        # 3. HASIL EVALUASI FDSS
+        # =====================================
+
+        st.subheader("Hasil Evaluasi FDSS")
+
+        evaluasi = pd.read_sql_query(
+            """
+            SELECT
+                no_pendaftaran,
+                skor_pakar,
+                indeks_fuzzy,
+                kategori_keputusan,
+                flag_gugur,
+                evaluated_at
+            FROM hasil_evaluasi_fdss
+            ORDER BY indeks_fuzzy DESC
+            """,
+            conn
+        )
+
+        st.dataframe(
+            evaluasi,
+            use_container_width=True,
+            hide_index=True
+        )
+
+        st.divider()
+
+        # =====================================
+        # 4. DAFTAR CALON PENERIMA
+        # =====================================
+
+        st.subheader("Rekomendasi Calon Penerima")
+
+        penerima = pd.read_sql_query(
+            """
+            SELECT
+                no_pendaftaran,
+                nama_siswa,
+                prodi,
+                indeks_fuzzy,
+                peringkat_prodi,
+                status_rekomendasi
+            FROM calon_penerima
+            ORDER BY indeks_fuzzy DESC
+            """,
+            conn
+        )
+
+        st.dataframe(
+            penerima,
+            use_container_width=True,
+            hide_index=True
+        )
+
+        st.divider()
+
+        # =====================================
+        # 5. PENETAPAN FINAL
+        # =====================================
+
+        st.subheader("Data Penetapan Final")
+
+        penetapan = pd.read_sql_query(
+            """
+            SELECT
+                nomor_sk,
+                no_pendaftaran,
+                nama_siswa,
+                asal_sekolah,
+                prodi,
+                indeks_fuzzy,
+                status_penetapan,
+                tanggal_penetapan
+            FROM penetapan_final
+            ORDER BY tanggal_penetapan DESC
+            """,
+            conn
+        )
+
+        if penetapan.empty:
+            st.info(
+                "Belum ada data penetapan final penerima KIP Kuliah."
+            )
+        else:
+            st.dataframe(
+                penetapan,
+                use_container_width=True,
+                hide_index=True
+            )
+
+        conn.close()
