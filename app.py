@@ -108,13 +108,13 @@ if menu == "Beranda":
         ).iloc[0]["jumlah"]
 
         gugur = pd.read_sql_query(
-            """
-            SELECT COUNT(*) AS jumlah
-            FROM hasil_evaluasi_fdss
-            WHERE flag_gugur = 1
-            """,
-            conn
-        ).iloc[0]["jumlah"]
+    """
+    SELECT COUNT(*) AS jumlah
+    FROM hasil_evaluasi_fdss
+    WHERE kategori_keputusan = 'TIDAK MEMENUHI SYARAT'
+    """,
+    conn
+).iloc[0]["jumlah"]
 
         st.subheader("📊 Ringkasan Sistem")
 
