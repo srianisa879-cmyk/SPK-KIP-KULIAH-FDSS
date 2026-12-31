@@ -65,22 +65,128 @@ menu = st.sidebar.selectbox(
     ]
 )
 
+
 if menu == "Beranda":
 
-    st.header("Beranda Sistem")
+    st.title("🏛️ SPK FDSS KIP Kuliah")
+    st.subheader(
+        "Universitas Lembah Dempo"
+    )
 
-    col1, col2, col3 = st.columns(3)
+    st.write(
+        """
+        Selamat datang di Sistem Pendukung Keputusan
+        Penerimaan KIP Kuliah menggunakan metode
+        Fuzzy Decision Support System (FDSS).
+
+        Sistem ini membantu proses pengolahan data,
+        evaluasi kelayakan, dan pemberian rekomendasi
+        calon penerima KIP Kuliah.
+        """
+    )
+
+    st.divider()
+
+    # Ringkasan data dari database publik
+    if os.path.exists(PUBLIC_DB_PATH):
+
+        conn = get_public_connection()
+
+        total = pd.read_sql_query(
+            "SELECT COUNT(*) AS jumlah FROM calon_pendaftar",
+            conn
+        ).iloc[0]["jumlah"]
+
+        evaluasi = pd.read_sql_query(
+            "SELECT COUNT(*) AS jumlah FROM hasil_evaluasi_fdss",
+            conn
+        ).iloc[0]["jumlah"]
+
+        penerima = pd.read_sql_query(
+            "SELECT COUNT(*) AS jumlah FROM calon_penerima",
+            conn
+        ).iloc[0]["jumlah"]
+
+        gugur = pd.read_sql_query(
+            """
+            SELECT COUNT(*) AS jumlah
+            FROM hasil_evaluasi_fdss
+            WHERE flag_gugur = 1
+            """,
+            conn
+        ).iloc[0]["jumlah"]
+
+        st.subheader("📊 Ringkasan Sistem")
+
+        col1, col2, col3, col4 = st.columns(4)
+
+        col1.metric("Total Pendaftar", total)
+        col2.metric("Data Dievaluasi", evaluasi)
+        col3.metric("Calon Penerima", penerima)
+        col4.metric("Gugur Administratif", gugur)
+
+        st.divider()
+
+        st.subheader("📈 Distribusi Keputusan FDSS")
+
+        distribusi = pd.read_sql_query(
+            """
+            SELECT
+                kategori_keputusan,
+                COUNT(*) AS jumlah
+            FROM hasil_evaluasi_fdss
+            GROUP BY kategori_keputusan
+            """,
+            conn
+        )
+
+        if not distribusi.empty:
+            st.bar_chart(
+                distribusi.set_index("kategori_keputusan")
+            )
+
+        conn.close()
+
+    else:
+        st.warning(
+            "Database publik belum tersedia."
+        )
+
+    st.divider()
+
+    st.subheader("🧭 Fitur Utama Sistem")
+
+    col1, col2 = st.columns(2)
 
     with col1:
-        st.metric("Sistem", "FDSS")
+        st.info(
+            "**Portal Publik**\n\n"
+            "Melihat informasi dan hasil keputusan sistem."
+        )
+
+        st.info(
+            "**Portal Pendaftar**\n\n"
+            "Melakukan pendaftaran calon penerima KIP Kuliah."
+        )
 
     with col2:
-        st.metric("Database", "SQLite")
+        st.info(
+            "**Portal Operator**\n\n"
+            "Mengelola dan memverifikasi data pendaftar."
+        )
 
-    with col3:
-        st.metric("Status", "Aktif")
+        st.info(
+            "**Portal Admin**\n\n"
+            "Mengelola pengguna, evaluasi, rekomendasi, "
+            "dan penetapan final."
+        )
 
-    st.success("Kerangka aplikasi berhasil dijalankan.")
+    st.divider()
+
+    st.caption(
+        "SPK FDSS KIP Kuliah | Universitas Lembah Dempo"
+    )
+
 
 
 elif menu == "Portal Publik":
