@@ -15,18 +15,21 @@ st.set_page_config(
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-DB_PATH = os.path.join(
+PUBLIC_DB_PATH = os.path.join(
     BASE_DIR,
-    "data_kip_operasional.db"
-
+    "data_kip_publik.db"
 )
 
-# ==========================================
-# KONEKSI DATABASE
-# ==========================================
+OPERATIONAL_DB_PATH = os.path.join(
+    BASE_DIR,
+    "data_kip_operasional.db"
+)
 
-def get_connection():
-    return sqlite3.connect(DB_PATH)
+def get_public_connection():
+    return sqlite3.connect(PUBLIC_DB_PATH)
+
+def get_operational_connection():
+    return sqlite3.connect(OPERATIONAL_DB_PATH)
 
 # ==========================================
 # HALAMAN UTAMA
