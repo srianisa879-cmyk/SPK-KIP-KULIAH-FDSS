@@ -354,29 +354,52 @@ elif menu == "Portal Publik":
 
     conn = get_public_connection()
 
-    # 1. STATISTIK PENDAFTAR
-    total_pendaftar = pd.read_sql_query(
-        "SELECT COUNT(*) AS total FROM calon_pendaftar",
-        conn
-    )["total"].iloc[0]
+    
+        # 1. Statistik pendaftar
+        total = pd.read_sql_query(
+            "SELECT COUNT(*) AS jumlah FROM calon_pendaftar",
+            conn
+        ).iloc[0]["jumlah"]
 
-    total_dinilai = pd.read_sql_query(
-        "SELECT COUNT(*) AS total FROM hasil_evaluasi_fdss",
-        conn
-    )["total"].iloc[0]
+        belum = pd.read_sql_query(
+            """
+            SELECT COUNT(*) AS jumlah
+            FROM calon_pendaftar
+            WHERE status_verifikasi IS NULL
+            OR status_verifikasi = ''
+            OR status_verifikasi IN (
+                'Belum Diverifikasi',
+                'Menunggu Verifikasi'
+            )
+            """,
+            conn
+        ).iloc[0]["jumlah"]
 
-    total_nominasi = pd.read_sql_query(
-        "SELECT COUNT(*) AS total FROM calon_penerima",
-        conn
-    )["total"].iloc[0]
+        sudah = pd.read_sql_query(
+            """
+            SELECT COUNT(*) AS jumlah
+            FROM calon_pendaftar
+            WHERE status_verifikasi = 'Terverifikasi'
+            """,
+            conn
+        ).iloc[0]["jumlah"]
 
-    st.subheader("📊 Statistik Pendaftaran")
+        perbaikan = pd.read_sql_query(
+            """
+            SELECT COUNT(*) AS jumlah
+            FROM calon_pendaftar
+            WHERE status_verifikasi = 'Perlu Perbaikan'
+            """,
+            conn
+        ).iloc[0]["jumlah"]
 
-    col1, col2, col3 = st.columns(3)
+        col1, col2, col3, col4 = st.columns(4)
 
-    col1.metric("Total Pendaftar", total_pendaftar)
-    col2.metric("Sudah Dievaluasi", total_dinilai)
-    col3.metric("Nominasi Penerima", total_nominasi)
+        col1.metric("Total Pendaftar", total)
+        col2.metric("Belum Diverifikasi", belum)
+        col3.metric("Terverifikasi", sudah)
+        col4.metric("Perlu Perbaikan", perbaikan)
+
 
     st.divider()
 
