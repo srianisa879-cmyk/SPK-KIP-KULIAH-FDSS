@@ -1495,6 +1495,166 @@ elif menu == "Portal Admin":
                     use_container_width=True,
                     hide_index=True
                 )
+                
+                # =====================================
+                # 8. PERBANDINGAN TIGA SKENARIO
+                # =====================================
+
+                st.divider()
+                st.subheader("📊 Perbandingan Tiga Skenario Sensitivitas")
+
+                st.write(
+                    "Ketiga skenario berikut menggunakan data pendaftar "
+                    "yang sama dengan konfigurasi bobot resmi sebagai "
+                    "dasar simulasi."
+                )
+
+                daftar_skenario = {
+                    "Skenario A - Desil 150%": {
+                        "desil": 150,
+                        "prioritas": 100,
+                        "jarak": 100
+                    },
+                    "Skenario B - Prioritas 150%": {
+                        "desil": 100,
+                        "prioritas": 150,
+                        "jarak": 100
+                    },
+                    "Skenario C - Jarak 150%": {
+                        "desil": 100,
+                        "prioritas": 100,
+                        "jarak": 150
+                    }
+                }
+
+                seluruh_hasil_skenario = []
+
+                for nama_skenario, faktor in daftar_skenario.items():
+
+                    cfg_skenario = copy.deepcopy(cfg_resmi)
+
+                    # Mengubah bobot Desil
+                    for kunci in cfg_skenario["bobot_khusus"]["desil"]:
+                        cfg_skenario["bobot_khusus"]["desil"][kunci] = (
+                            cfg_resmi["bobot_khusus"]["desil"][kunci]
+                            * faktor["desil"] / 100
+                        )
+
+                    # Mengubah bobot Prioritas Umum
+                    for kunci in cfg_skenario["bobot_prioritas_umum"]:
+                        cfg_skenario["bobot_prioritas_umum"][kunci] = (
+                            cfg_resmi["bobot_prioritas_umum"][kunci]
+                            * faktor["prioritas"] / 100
+                        )
+
+                    # Mengubah bobot Jarak
+                    for kunci in cfg_skenario["bobot_jarak_pusat_kota"]:
+                        cfg_skenario["bobot_jarak_pusat_kota"][kunci]["bobot"] = (
+                            cfg_resmi["bobot_jarak_pusat_kota"][kunci]["bobot"]
+                            * faktor["jarak"] / 100
+                        )
+
+                    hasil_skenario = []
+
+                    for _, baris in data_simulasi.iterrows():
+
+                        hasil = evaluate_applicant(
+                            baris,
+                            cfg_skenario
+                        )
+
+                        if not hasil["Flag_Gugur"]:
+
+                            hasil_skenario.append({
+                                "Skenario": nama_skenario,
+                                "no_pendaftaran": baris["no_pendaftaran"],
+                                "nama_siswa": baris["nama_siswa"],
+                                "prodi": baris["prodi"],
+                                "skor": hasil["Skor_Pakar"],
+                                "indeks_fuzzy": hasil["Indeks_Fuzzy"]
+                            })
+
+                    df_skenario = pd.DataFrame(hasil_skenario)
+
+                    if not df_skenario.empty:
+
+                        df_skenario = df_skenario.sort_values(
+                            "indeks_fuzzy",
+                            ascending=False
+                        ).reset_index(drop=True)
+
+                        df_skenario["peringkat"] = (
+                            range(1, len(df_skenario) + 1)
+                        )
+
+                        seluruh_hasil_skenario.append(
+                            df_skenario.head(10)
+                        )
+
+                # Menggabungkan hasil ketiga skenario
+                if seluruh_hasil_skenario:
+
+                    hasil_gabungan = pd.concat(
+                        seluruh_hasil_skenario,
+                        ignore_index=True
+                    )
+
+                    st.markdown("### 10 Kandidat Teratas Setiap Skenario")
+
+                    tab_a, tab_b, tab_c = st.tabs([
+                        "Skenario A",
+                        "Skenario B",
+                        "Skenario C"
+                    ])
+
+                    for tab, nama_skenario in zip(
+                        [tab_a, tab_b, tab_c],
+                        daftar_skenario.keys()
+                    ):
+
+                        with tab:
+
+                            tabel = hasil_gabungan[
+                                hasil_gabungan["Skenario"] == nama_skenario
+                            ]
+
+                            st.dataframe(
+                                tabel[
+                                    [
+                                        "no_pendaftaran",
+                                        "nama_siswa",
+                                        "prodi",
+                                        "skor",
+                                        "indeks_fuzzy",
+                                        "peringkat"
+                                    ]
+                                ],
+                                use_container_width=True,
+                                hide_index=True
+                            )
+
+                    st.markdown("### Ringkasan Jumlah Kandidat")
+
+                    ringkasan_skenario = (
+                        hasil_gabungan.groupby("Skenario")
+                        .agg(
+                            Jumlah_Kandidat=("no_pendaftaran", "count"),
+                            Rata_Rata_Indeks=("indeks_fuzzy", "mean")
+                        )
+                        .reset_index()
+                    )
+
+                    st.dataframe(
+                        ringkasan_skenario,
+                        use_container_width=True,
+                        hide_index=True
+                    )
+
+                else:
+                    st.warning(
+                        "Belum ada hasil kandidat yang dapat dibandingkan."
+                    )
+
 
         except Exception as e:
             st.error(
