@@ -2005,28 +2005,10 @@ elif menu == "Portal Admin":
                             "untuk dibandingkan menggunakan SAW."
                         )
 
-
                 else:
                     st.warning(
                         "Belum ada hasil kandidat yang dapat dibandingkan."
                     )
-
-
-        except Exception as e:
-            st.error(
-                f"Terjadi kesalahan pada What-If Analysis: {e}"
-            )
-
-                            st.dataframe(
-                                pd.DataFrame(pasangan_reversal).head(2),
-                                use_container_width=True,
-                                hide_index=True
-                            )
-                        else:
-                            st.info(
-                                "Tidak ditemukan pasangan kandidat "
-                                "dengan urutan berbeda antara FDSS dan SAW."
-                            )
 
         
         conn.close()
