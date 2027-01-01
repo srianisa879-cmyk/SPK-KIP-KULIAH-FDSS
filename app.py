@@ -1826,6 +1826,138 @@ elif menu == "Portal Admin":
                         "Nilai positif berarti peringkat menurun."
                     )
 
+                
+                    # =====================================
+                    # 11. PERBANDINGAN FDSS VS SAW
+                    # =====================================
+
+                    st.divider()
+                    st.subheader("⚖️ Perbandingan Metode FDSS vs SAW")
+
+                    st.write(
+                        "Metode SAW menggunakan empat dimensi penilaian "
+                        "dengan bobot sama rata sebesar 25% per dimensi."
+                    )
+
+                    hasil_saw = []
+
+                    for _, baris in data_simulasi.iterrows():
+
+                        hasil_fdss = evaluate_applicant(
+                            baris,
+                            cfg_resmi
+                        )
+
+                        # Kandidat yang gugur tidak diranking
+                        if hasil_fdss["Flag_Gugur"]:
+                            continue
+
+                        detail = hasil_fdss["Detail_Poin"]
+
+                        c1 = detail["C1 Administrasi & DTSEN"]
+                        c2 = detail["C2 Ekonomi Orang Tua"]
+                        c3 = detail["C3 Rumah & Sanitasi"]
+                        c4 = detail["C4 Kondisi Pendukung"]
+
+                        # Perhitungan SAW berbobot sama rata
+                        nilai_saw = (
+                            (c1 * 0.25)
+                            + (c2 * 0.25)
+                            + (c3 * 0.25)
+                            + (c4 * 0.25)
+                        )
+
+                        hasil_saw.append({
+                            "no_pendaftaran": baris["no_pendaftaran"],
+                            "nama_siswa": baris["nama_siswa"],
+                            "prodi": baris["prodi"],
+                            "nilai_saw": round(nilai_saw, 4),
+                            "indeks_fdss": hasil_fdss["Indeks_Fuzzy"]
+                        })
+
+                    df_perbandingan_metode = pd.DataFrame(hasil_saw)
+
+                    if not df_perbandingan_metode.empty:
+
+                        # Peringkat SAW
+                        df_perbandingan_metode = (
+                            df_perbandingan_metode.sort_values(
+                                "nilai_saw",
+                                ascending=False
+                            ).reset_index(drop=True)
+                        )
+
+                        df_perbandingan_metode["peringkat_saw"] = (
+                            range(
+                                1,
+                                len(df_perbandingan_metode) + 1
+                            )
+                        )
+
+                        # Peringkat FDSS
+                        df_perbandingan_metode = (
+                            df_perbandingan_metode.sort_values(
+                                "indeks_fdss",
+                                ascending=False
+                            ).reset_index(drop=True)
+                        )
+
+                        df_perbandingan_metode["peringkat_fdss"] = (
+                            range(
+                                1,
+                                len(df_perbandingan_metode) + 1
+                            )
+                        )
+
+                        # Menghitung perubahan peringkat
+                        df_perbandingan_metode[
+                            "selisih_peringkat"
+                        ] = (
+                            df_perbandingan_metode["peringkat_saw"]
+                            - df_perbandingan_metode["peringkat_fdss"]
+                        )
+
+                        st.markdown("### Tabel Perbandingan Peringkat")
+
+                        st.dataframe(
+                            df_perbandingan_metode[
+                                [
+                                    "no_pendaftaran",
+                                    "nama_siswa",
+                                    "nilai_saw",
+                                    "indeks_fdss",
+                                    "peringkat_saw",
+                                    "peringkat_fdss",
+                                    "selisih_peringkat"
+                                ]
+                            ],
+                            use_container_width=True,
+                            hide_index=True
+                        )
+
+                        st.markdown("### 10 Kandidat Teratas SAW")
+
+                        st.dataframe(
+                            df_perbandingan_metode.head(10)[
+                                [
+                                    "no_pendaftaran",
+                                    "nama_siswa",
+                                    "prodi",
+                                    "nilai_saw",
+                                    "peringkat_saw"
+                                ]
+                            ],
+                            use_container_width=True,
+                            hide_index=True
+                        )
+
+                    else:
+                        st.warning(
+                            "Tidak ada kandidat memenuhi syarat "
+                            "untuk dibandingkan menggunakan SAW."
+                        )
+
+
                 else:
                     st.warning(
                         "Belum ada hasil kandidat yang dapat dibandingkan."
