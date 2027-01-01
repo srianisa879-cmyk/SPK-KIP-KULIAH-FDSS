@@ -1246,4 +1246,259 @@ elif menu == "Portal Admin":
                 hide_index=True
             )
 
+        # =====================================
+        # 7. WHAT-IF ANALYSIS FDSS
+        # =====================================
+
+        st.divider()
+        st.subheader("🔬 What-If Analysis FDSS")
+
+        st.write(
+            "Simulasi perubahan bobot untuk melihat dampaknya "
+            "terhadap hasil dan peringkat calon penerima. "
+            "Simulasi ini tidak mengubah hasil resmi."
+        )
+
+        try:
+            # Membaca konfigurasi resmi
+            config_path = os.path.join(
+                BASE_DIR,
+                "rules_config.json"
+            )
+
+            cfg_resmi = load_rules(config_path)
+            cfg_simulasi = copy.deepcopy(cfg_resmi)
+
+            # Mengambil data pendaftar
+            data_simulasi = pd.read_sql_query(
+                "SELECT * FROM calon_pendaftar",
+                conn
+            )
+
+            # Menyesuaikan nama kolom database dengan FDSS Engine
+            data_simulasi = data_simulasi.rename(columns={
+                "aktif_dtsen": "Aktif DTSEN",
+                "desil_dtsen": "Desil DTSEN",
+                "no_kip": "No. KIP",
+                "no_kks": "No. KKS",
+                "pekerjaan_ayah": "Pekerjaan Ayah",
+                "pekerjaan_ibu": "Pekerjaan Ibu",
+                "penghasilan_ayah": "Penghasilan Ayah",
+                "penghasilan_ibu": "Penghasilan Ibu",
+                "kepemilikan_rumah": "Kepemilikan Rumah",
+                "sumber_listrik": "Sumber Listrik",
+                "luas_tanah": "Luas Tanah",
+                "luas_bangunan": "Luas Bangunan",
+                "sumber_air": "Sumber Air",
+                "mck": "MCK",
+                "prestasi_siswa": "Prestasi Siswa",
+                "jumlah_tanggungan": "Jumlah Tanggungan",
+                "jarak_pusat_kota_km": "Jarak Pusat Kota (KM)"
+            })
+
+            if data_simulasi.empty:
+                st.warning("Belum ada data pendaftar untuk simulasi.")
+
+            else:
+                st.markdown("### Pengaturan Bobot Simulasi")
+
+                st.caption(
+                    "Nilai 100% berarti bobot tetap sama dengan "
+                    "konfigurasi resmi."
+                )
+
+                faktor_desil = st.slider(
+                    "Faktor Bobot Desil",
+                    min_value=50,
+                    max_value=150,
+                    value=100,
+                    step=5,
+                    key="whatif_desil"
+                )
+
+                faktor_prioritas = st.slider(
+                    "Faktor Bobot Prioritas Umum",
+                    min_value=50,
+                    max_value=150,
+                    value=100,
+                    step=5,
+                    key="whatif_prioritas"
+                )
+
+                faktor_jarak = st.slider(
+                    "Faktor Bobot Jarak",
+                    min_value=50,
+                    max_value=150,
+                    value=100,
+                    step=5,
+                    key="whatif_jarak"
+                )
+
+                # Membuat salinan bobot untuk simulasi
+                for kunci in cfg_simulasi["bobot_khusus"]["desil"]:
+                    cfg_simulasi["bobot_khusus"]["desil"][kunci] = (
+                        cfg_resmi["bobot_khusus"]["desil"][kunci]
+                        * faktor_desil / 100
+                    )
+
+                for kunci in cfg_simulasi["bobot_prioritas_umum"]:
+                    cfg_simulasi["bobot_prioritas_umum"][kunci] = (
+                        cfg_resmi["bobot_prioritas_umum"][kunci]
+                        * faktor_prioritas / 100
+                    )
+
+                for kunci in cfg_simulasi["bobot_jarak_pusat_kota"]:
+                    cfg_simulasi["bobot_jarak_pusat_kota"][kunci]["bobot"] = (
+                        cfg_resmi["bobot_jarak_pusat_kota"][kunci]["bobot"]
+                        * faktor_jarak / 100
+                    )
+
+                # Menjalankan evaluasi simulasi
+                hasil_simulasi = []
+
+                for _, baris in data_simulasi.iterrows():
+                    hasil = evaluate_applicant(
+                        baris,
+                        cfg_simulasi
+                    )
+
+                    hasil_simulasi.append({
+                        "no_pendaftaran": baris["no_pendaftaran"],
+                        "nama_siswa": baris["nama_siswa"],
+                        "prodi": baris["prodi"],
+                        "skor_simulasi": hasil["Skor_Pakar"],
+                        "indeks_simulasi": hasil["Indeks_Fuzzy"],
+                        "kategori_simulasi": hasil["Kategori_Keputusan"],
+                        "gugur_simulasi": hasil["Flag_Gugur"]
+                    })
+
+                df_simulasi = pd.DataFrame(hasil_simulasi)
+
+                # Mengambil hasil evaluasi resmi
+                df_resmi = pd.read_sql_query(
+                    """
+                    SELECT
+                        no_pendaftaran,
+                        indeks_fuzzy,
+                        flag_gugur
+                    FROM hasil_evaluasi_fdss
+                    """,
+                    conn
+                )
+
+                # Membandingkan hasil resmi dan simulasi
+                perbandingan = df_simulasi.merge(
+                    df_resmi,
+                    on="no_pendaftaran",
+                    how="left"
+                )
+
+                perbandingan["indeks_fuzzy"] = pd.to_numeric(
+                    perbandingan["indeks_fuzzy"],
+                    errors="coerce"
+                )
+
+                perbandingan["peringkat_resmi"] = pd.NA
+                perbandingan["peringkat_simulasi"] = pd.NA
+
+                resmi_layak = perbandingan[
+    pd.to_numeric(
+        perbandingan["flag_gugur"],
+        errors="coerce"
+    ).fillna(1).eq(0)
+].copy()
+
+                resmi_layak = resmi_layak.sort_values(
+                    "indeks_fuzzy",
+                    ascending=False
+                )
+
+                resmi_layak["peringkat_resmi"] = range(
+                    1, len(resmi_layak) + 1
+                )
+
+                simulasi_layak = perbandingan[
+                    perbandingan["gugur_simulasi"] == False
+                ].copy()
+
+                simulasi_layak = simulasi_layak.sort_values(
+                    "indeks_simulasi",
+                    ascending=False
+                )
+
+                simulasi_layak["peringkat_simulasi"] = range(
+                    1, len(simulasi_layak) + 1
+                )
+
+                perbandingan = perbandingan.drop(
+                    columns=["peringkat_resmi", "peringkat_simulasi"]
+                ).merge(
+                    resmi_layak[
+                        ["no_pendaftaran", "peringkat_resmi"]
+                    ],
+                    on="no_pendaftaran",
+                    how="left"
+                ).merge(
+                    simulasi_layak[
+                        ["no_pendaftaran", "peringkat_simulasi"]
+                    ],
+                    on="no_pendaftaran",
+                    how="left"
+                )
+
+                st.markdown("### 10 Peringkat Teratas Hasil Simulasi")
+
+                top10 = simulasi_layak.head(10).copy()
+
+                st.dataframe(
+                    top10[
+                        [
+                            "no_pendaftaran",
+                            "nama_siswa",
+                            "prodi",
+                            "skor_simulasi",
+                            "indeks_simulasi",
+                            "peringkat_simulasi"
+                        ]
+                    ],
+                    use_container_width=True,
+                    hide_index=True
+                )
+
+                st.markdown("### Perbandingan Peringkat")
+
+                perbandingan["perubahan_peringkat"] = (
+                    pd.to_numeric(
+                        perbandingan["peringkat_resmi"],
+                        errors="coerce"
+                    )
+                    -
+                    pd.to_numeric(
+                        perbandingan["peringkat_simulasi"],
+                        errors="coerce"
+                    )
+                )
+
+                st.dataframe(
+                    perbandingan[
+                        [
+                            "no_pendaftaran",
+                            "nama_siswa",
+                            "peringkat_resmi",
+                            "peringkat_simulasi",
+                            "perubahan_peringkat"
+                        ]
+                    ].sort_values(
+                        "peringkat_simulasi",
+                        na_position="last"
+                    ),
+                    use_container_width=True,
+                    hide_index=True
+                )
+
+        except Exception as e:
+            st.error(
+                f"Terjadi kesalahan pada What-If Analysis: {e}"
+            )
+        
         conn.close()
