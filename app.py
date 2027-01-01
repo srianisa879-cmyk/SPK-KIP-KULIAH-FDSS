@@ -1727,7 +1727,7 @@ elif menu == "Portal Admin":
                         "Nilai mendekati +1 menunjukkan urutan "
                         "peringkat semakin konsisten dengan hasil resmi."
                     )
-                
+
                     # =====================================
                     # 10. GRAFIK PERGESERAN PERINGKAT
                     # =====================================
@@ -1825,6 +1825,7 @@ elif menu == "Portal Admin":
                         "(nomor peringkat semakin kecil). "
                         "Nilai positif berarti peringkat menurun."
                     )
+
                 else:
                     st.warning(
                         "Belum ada hasil kandidat yang dapat dibandingkan."
