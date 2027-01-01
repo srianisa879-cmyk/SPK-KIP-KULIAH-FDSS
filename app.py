@@ -461,6 +461,148 @@ elif menu == "Portal Publik":
 
 elif menu == "Portal Pendaftar":
 
+    
+    # ==========================================
+    # DASHBOARD PRIBADI PENDAFTAR
+    # ==========================================
+
+    user = st.session_state.user_login
+
+    # Mencegah role lain masuk ke halaman pendaftar
+    if user is not None and user["role"] != "pendaftar":
+        st.error("Akses ditolak! Halaman ini khusus Pendaftar.")
+        st.stop()
+
+    # Jika sudah login sebagai pendaftar
+    if user is not None:
+
+        st.title("🎓 Dashboard Pendaftar")
+
+        st.write(
+            f"Selamat datang, **{user['nama_lengkap']}**!"
+        )
+
+        st.caption(
+            "Berikut informasi pendaftaran KIP Kuliah kamu."
+        )
+
+        st.divider()
+
+        if not os.path.exists(OPERATIONAL_DB_PATH):
+            st.error("Database operasional belum tersedia.")
+            st.stop()
+
+        conn = get_operational_connection()
+
+        data = pd.read_sql_query(
+            """
+            SELECT
+                p.no_pendaftaran,
+                p.nama_siswa,
+                p.asal_sekolah,
+                p.prodi,
+                p.status_verifikasi,
+                p.catatan_operator,
+                h.kategori_keputusan,
+                h.indeks_fuzzy
+            FROM calon_pendaftar p
+            LEFT JOIN hasil_evaluasi_fdss h
+                ON p.no_pendaftaran = h.no_pendaftaran
+            WHERE p.no_pendaftaran = ?
+            """,
+            conn,
+            params=(user["no_pendaftaran"],)
+        )
+
+        conn.close()
+
+        if data.empty:
+            st.warning(
+                "Data pendaftaran tidak ditemukan."
+            )
+            st.stop()
+
+        pendaftar = data.iloc[0]
+
+        # IDENTITAS PENDAFTAR
+        st.subheader("📋 Identitas Pendaftar")
+
+        col1, col2 = st.columns(2)
+
+        col1.write(
+            f"**Nama:** {pendaftar['nama_siswa']}"
+        )
+
+        col1.write(
+            f"**Nomor Pendaftaran:** "
+            f"{pendaftar['no_pendaftaran']}"
+        )
+
+        col2.write(
+            f"**Asal Sekolah:** {pendaftar['asal_sekolah']}"
+        )
+
+        col2.write(
+            f"**Program Studi:** {pendaftar['prodi']}"
+        )
+
+        st.divider()
+
+        # STATUS VERIFIKASI
+        st.subheader("🔎 Status Verifikasi")
+
+        status_verifikasi = pendaftar["status_verifikasi"]
+
+        if pd.isna(status_verifikasi) or not status_verifikasi:
+            status_verifikasi = "Belum Diverifikasi"
+
+        st.info(
+            f"Status berkas: **{status_verifikasi}**"
+        )
+
+        catatan = pendaftar["catatan_operator"]
+
+        if pd.notna(catatan) and str(catatan).strip():
+            st.write("**Catatan Operator:**")
+            st.warning(str(catatan))
+        else:
+            st.caption("Belum ada catatan dari operator.")
+
+        st.divider()
+
+        # HASIL EVALUASI FDSS
+        st.subheader("📊 Hasil Evaluasi FDSS")
+
+        kategori = pendaftar["kategori_keputusan"]
+        indeks = pendaftar["indeks_fuzzy"]
+
+        if pd.isna(kategori):
+            st.info("Data belum menjalani evaluasi FDSS.")
+        else:
+            col1, col2 = st.columns(2)
+
+            col1.metric(
+                "Kategori Keputusan",
+                str(kategori)
+            )
+
+            if pd.notna(indeks):
+                col2.metric(
+                    "Indeks Fuzzy",
+                    f"{float(indeks):.4f}"
+                )
+
+        st.divider()
+
+        st.caption(
+            "SPK FDSS KIP Kuliah | Universitas Lembah Dempo"
+        )
+
+        # Menghentikan eksekusi agar dashboard
+        # tidak dilanjutkan ke formulir registrasi.
+        st.stop()
+
+
     st.header("📝 Portal Pendaftar")
     st.write(
         "Formulir pendaftaran calon mahasiswa "
