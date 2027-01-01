@@ -2010,5 +2010,9 @@ elif menu == "Portal Admin":
                         "Belum ada hasil kandidat yang dapat dibandingkan."
                     )
 
-        
+            except Exception as e:
+            st.error(
+                f"Terjadi kesalahan pada What-If Analysis: {e}"
+            )
+
         conn.close()
