@@ -3,6 +3,8 @@ import sqlite3
 import os
 import pandas as pd
 import hashlib
+import copy
+from fdss_engine import evaluate_applicant, load_rules
 
 # ==========================================
 # KONFIGURASI APLIKASI
