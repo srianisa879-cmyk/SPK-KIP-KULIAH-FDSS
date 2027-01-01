@@ -1587,9 +1587,7 @@ elif menu == "Portal Admin":
                             range(1, len(df_skenario) + 1)
                         )
 
-                        seluruh_hasil_skenario.append(
-                            df_skenario.head(10)
-                        )
+                        seluruh_hasil_skenario.append(df_skenario)
 
                 # Menggabungkan hasil ketiga skenario
                 if seluruh_hasil_skenario:
@@ -1649,6 +1647,86 @@ elif menu == "Portal Admin":
                         use_container_width=True,
                         hide_index=True
                     )
+
+                
+                    # =====================================
+                    # 9. KORELASI PERINGKAT SPEARMAN
+                    # =====================================
+
+                    st.divider()
+                    st.subheader("📈 Analisis Korelasi Spearman")
+
+                    st.write(
+                        "Mengukur hubungan antara peringkat resmi "
+                        "FDSS dengan peringkat dari masing-masing "
+                        "skenario perubahan bobot."
+                    )
+
+                    # Menggabungkan seluruh peringkat skenario
+                    peringkat_semua = hasil_gabungan.pivot(
+                        index="no_pendaftaran",
+                        columns="Skenario",
+                        values="peringkat"
+                    ).reset_index()
+
+                    # Mengambil peringkat resmi
+                    peringkat_resmi_spearman = perbandingan[
+                        [
+                            "no_pendaftaran",
+                            "peringkat_resmi"
+                        ]
+                    ].copy()
+
+                    # Menggabungkan peringkat resmi dan simulasi
+                    data_spearman = peringkat_resmi_spearman.merge(
+                        peringkat_semua,
+                        on="no_pendaftaran",
+                        how="inner"
+                    )
+
+                    kolom_skenario = list(daftar_skenario.keys())
+
+                    hasil_spearman = []
+
+                    for nama_skenario in kolom_skenario:
+
+                        pasangan = data_spearman[
+                            [
+                                "peringkat_resmi",
+                                nama_skenario
+                            ]
+                        ].dropna()
+
+                        # Spearman dihitung dari korelasi
+                        # antara kedua kelompok peringkat
+                        korelasi = (
+                            pasangan["peringkat_resmi"]
+                            .rank()
+                            .corr(
+                                pasangan[nama_skenario].rank(),
+                                method="pearson"
+                            )
+                        )
+
+                        hasil_spearman.append({
+                            "Skenario": nama_skenario,
+                            "Jumlah Kandidat": len(pasangan),
+                            "Korelasi Spearman": korelasi
+                        })
+
+                    df_spearman = pd.DataFrame(hasil_spearman)
+
+                    st.dataframe(
+                        df_spearman,
+                        use_container_width=True,
+                        hide_index=True
+                    )
+
+                    st.caption(
+                        "Nilai mendekati +1 menunjukkan urutan "
+                        "peringkat semakin konsisten dengan hasil resmi."
+                    )
+
 
                 else:
                     st.warning(
