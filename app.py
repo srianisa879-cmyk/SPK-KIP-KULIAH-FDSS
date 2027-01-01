@@ -5,6 +5,7 @@ import pandas as pd
 import hashlib
 import copy
 from fdss_engine import evaluate_applicant, load_rules
+import plotly.express as px
 
 # ==========================================
 # KONFIGURASI APLIKASI
@@ -1726,6 +1727,106 @@ elif menu == "Portal Admin":
                         "Nilai mendekati +1 menunjukkan urutan "
                         "peringkat semakin konsisten dengan hasil resmi."
                     )
+
+                
+                    # =====================================
+                    # 10. GRAFIK PERGESERAN PERINGKAT
+                    # =====================================
+
+                    st.divider()
+                    st.subheader("📊 Grafik Pergeseran Peringkat")
+
+                    st.write(
+                        "Grafik menunjukkan perubahan posisi kandidat "
+                        "dibandingkan dengan peringkat resmi FDSS."
+                    )
+
+                    # Menggabungkan nama kandidat
+                    data_pergeseran = data_spearman.merge(
+                        perbandingan[
+                            ["no_pendaftaran", "nama_siswa"]
+                        ].drop_duplicates(
+                            subset=["no_pendaftaran"]
+                        ),
+                        on="no_pendaftaran",
+                        how="left"
+                    )
+
+                    daftar_pergeseran = []
+
+                    for nama_skenario in kolom_skenario:
+
+                        sementara = data_pergeseran[
+                            [
+                                "no_pendaftaran",
+                                "nama_siswa",
+                                "peringkat_resmi",
+                                nama_skenario
+                            ]
+                        ].dropna().copy()
+
+                        sementara["perubahan_peringkat"] = (
+                            sementara[nama_skenario]
+                            - sementara["peringkat_resmi"]
+                        )
+
+                        sementara["Skenario"] = nama_skenario
+
+                        daftar_pergeseran.append(sementara)
+
+                    df_pergeseran = pd.concat(
+                        daftar_pergeseran,
+                        ignore_index=True
+                    )
+
+                    # Mengambil 10 perubahan terbesar
+                    df_grafik = (
+                        df_pergeseran
+                        .assign(
+                            besar_perubahan=lambda x:
+                            x["perubahan_peringkat"].abs()
+                        )
+                        .sort_values(
+                            "besar_perubahan",
+                            ascending=False
+                        )
+                        .groupby("Skenario")
+                        .head(10)
+                    )
+
+                    # Membuat grafik
+                    grafik_pergeseran = px.bar(
+                        df_grafik,
+                        x="perubahan_peringkat",
+                        y="nama_siswa",
+                        color="Skenario",
+                        orientation="h",
+                        facet_col="Skenario",
+                        facet_col_wrap=1,
+                        title="10 Pergeseran Peringkat Terbesar per Skenario",
+                        labels={
+                            "perubahan_peringkat": "Perubahan Peringkat",
+                            "nama_siswa": "Nama Kandidat",
+                            "Skenario": "Skenario"
+                        },
+                        height=900
+                    )
+
+                    grafik_pergeseran.update_layout(
+                        showlegend=False
+                    )
+
+                    st.plotly_chart(
+                        grafik_pergeseran,
+                        use_container_width=True
+                    )
+
+                    st.caption(
+                        "Nilai negatif berarti peringkat kandidat membaik "
+                        "(nomor peringkat semakin kecil). "
+                        "Nilai positif berarti peringkat menurun."
+                    )
+
 
 
                 else:
