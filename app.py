@@ -338,7 +338,6 @@ if menu == "Beranda":
     )
 
 
-
 elif menu == "Portal Publik":
 
     st.header("🌐 Portal Publik")
@@ -353,52 +352,55 @@ elif menu == "Portal Publik":
     if not os.path.exists(PUBLIC_DB_PATH):
         st.error("Database belum tersedia.")
         st.stop()
-        
+
     conn = get_public_connection()
-    
-        # 1. Statistik pendaftar
-        total = pd.read_sql_query(
-            "SELECT COUNT(*) AS jumlah FROM calon_pendaftar",
-            conn
-        ).iloc[0]["jumlah"]
-        belum = pd.read_sql_query(
-            """
-            SELECT COUNT(*) AS jumlah
-            FROM calon_pendaftar
-            WHERE status_verifikasi IS NULL
-            OR status_verifikasi = ''
-            OR status_verifikasi IN (
-                'Belum Diverifikasi',
-                'Menunggu Verifikasi'
-            )
-            """,
-            conn
-        ).iloc[0]["jumlah"]
 
-        sudah = pd.read_sql_query(
-            """
-            SELECT COUNT(*) AS jumlah
-            FROM calon_pendaftar
-            WHERE status_verifikasi = 'Terverifikasi'
-            """,
-            conn
-        ).iloc[0]["jumlah"]
-        perbaikan = pd.read_sql_query(
-            """
-            SELECT COUNT(*) AS jumlah
-            FROM calon_pendaftar
-            WHERE status_verifikasi = 'Perlu Perbaikan'
-            """,
-            conn
-        ).iloc[0]["jumlah"]
+    # 1. Statistik pendaftar
+    total = pd.read_sql_query(
+        "SELECT COUNT(*) AS jumlah FROM calon_pendaftar",
+        conn
+    ).iloc[0]["jumlah"]
 
-        col1, col2, col3, col4 = st.columns(4)
+    belum = pd.read_sql_query(
+        """
+        SELECT COUNT(*) AS jumlah
+        FROM calon_pendaftar
+        WHERE status_verifikasi IS NULL
+        OR status_verifikasi = ''
+        OR status_verifikasi IN (
+            'Belum Diverifikasi',
+            'Menunggu Verifikasi'
+        )
+        """,
+        conn
+    ).iloc[0]["jumlah"]
 
-        col1.metric("Total Pendaftar", total)
-        col2.metric("Belum Diverifikasi", belum)
-        col3.metric("Terverifikasi", sudah)
-        col4.metric("Perlu Perbaikan", perbaikan)
+    sudah = pd.read_sql_query(
+        """
+        SELECT COUNT(*) AS jumlah
+        FROM calon_pendaftar
+        WHERE status_verifikasi = 'Terverifikasi'
+        """,
+        conn
+    ).iloc[0]["jumlah"]
 
+    perbaikan = pd.read_sql_query(
+        """
+        SELECT COUNT(*) AS jumlah
+        FROM calon_pendaftar
+        WHERE status_verifikasi = 'Perlu Perbaikan'
+        """,
+        conn
+    ).iloc[0]["jumlah"]
+
+    col1, col2, col3, col4 = st.columns(4)
+
+    col1.metric("Total Pendaftar", total)
+    col2.metric("Belum Diverifikasi", belum)
+    col3.metric("Terverifikasi", sudah)
+    col4.metric("Perlu Perbaikan", perbaikan)
+
+    conn.close()
 
     st.divider()
 
