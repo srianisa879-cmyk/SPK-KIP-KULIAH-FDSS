@@ -2,6 +2,7 @@ import streamlit as st
 import sqlite3
 import os
 import pandas as pd
+import hashlib
 
 # ==========================================
 # KONFIGURASI APLIKASI
@@ -32,6 +33,58 @@ def get_operational_connection():
     return sqlite3.connect(OPERATIONAL_DB_PATH)
 
 # ==========================================
+# SISTEM AUTENTIKASI PENGGUNA
+# ==========================================
+
+def hash_pwd(password):
+    return hashlib.sha256(
+        password.encode("utf-8")
+    ).hexdigest()
+
+
+def verify_login(username, password):
+
+    if not os.path.exists(OPERATIONAL_DB_PATH):
+        return None
+
+    conn = get_operational_connection()
+
+    try:
+        user = conn.execute(
+            """
+            SELECT
+                user_id,
+                username,
+                password_hash,
+                nama_lengkap,
+                role,
+                no_pendaftaran
+            FROM users
+            WHERE username = ?
+            """,
+            (username,)
+        ).fetchone()
+
+        if user is None:
+            return None
+
+        password_hash = hash_pwd(password)
+
+        if password_hash == user[2]:
+            return {
+                "user_id": user[0],
+                "username": user[1],
+                "nama_lengkap": user[3],
+                "role": user[4],
+                "no_pendaftaran": user[5]
+            }
+
+        return None
+
+    finally:
+        conn.close()
+
+# ==========================================
 # HALAMAN UTAMA
 # ==========================================
 
@@ -50,20 +103,115 @@ st.info(
     "Silakan pilih portal sesuai kebutuhan."
 )
 
+
 # ==========================================
-# NAVIGASI PORTAL
+# LOGIN DAN NAVIGASI BERDASARKAN ROLE
 # ==========================================
+
+if "user_login" not in st.session_state:
+    st.session_state.user_login = None
+
+user = st.session_state.user_login
+
+st.sidebar.divider()
+
+if user is None:
+
+    st.sidebar.subheader("🔐 Login Pengguna")
+
+    with st.sidebar.form("form_login"):
+
+        username_login = st.text_input("Username")
+
+        password_login = st.text_input(
+            "Password",
+            type="password"
+        )
+
+        login_submit = st.form_submit_button(
+            "Login",
+            use_container_width=True
+        )
+
+    if login_submit:
+
+        if not username_login or not password_login:
+            st.sidebar.warning(
+                "Username dan password wajib diisi."
+            )
+
+        else:
+            hasil_login = verify_login(
+                username_login,
+                password_login
+            )
+
+            if hasil_login:
+                st.session_state.user_login = hasil_login
+                st.rerun()
+
+            else:
+                st.sidebar.error(
+                    "Username atau password salah."
+                )
+
+    menu_options = [
+        "Beranda",
+        "Portal Publik",
+        "Portal Pendaftar"
+    ]
+
+else:
+
+    st.sidebar.success(
+        f"Login: {user['nama_lengkap']}"
+    )
+
+    st.sidebar.caption(
+        f"Role: {user['role'].upper()}"
+    )
+
+    if st.sidebar.button(
+        "Logout",
+        use_container_width=True
+    ):
+        st.session_state.user_login = None
+        st.rerun()
+
+    if user["role"] == "admin":
+
+        menu_options = [
+            "Beranda",
+            "Portal Publik",
+            "Portal Admin"
+        ]
+
+    elif user["role"] == "operator":
+
+        menu_options = [
+            "Beranda",
+            "Portal Publik",
+            "Portal Operator"
+        ]
+
+    elif user["role"] == "pendaftar":
+
+        menu_options = [
+            "Beranda",
+            "Portal Publik",
+            "Portal Pendaftar"
+        ]
+
+    else:
+        st.error("Role pengguna tidak dikenali.")
+        st.stop()
+
 
 menu = st.sidebar.selectbox(
     "Pilih Portal",
-    [
-        "Beranda",
-        "Portal Publik",
-        "Portal Pendaftar",
-        "Portal Operator",
-        "Portal Admin"
-    ]
+    menu_options
 )
+
 
 
 if menu == "Beranda":
@@ -453,6 +601,13 @@ elif menu == "Portal Pendaftar":
 
 elif menu == "Portal Operator":
 
+    if (
+        st.session_state.user_login is None
+        or st.session_state.user_login["role"] != "operator"
+    ):
+        st.error("Akses ditolak! Halaman ini khusus Operator.")
+        st.stop()
+
     st.title("🧑‍💼 Portal Operator")
     st.write("Kelola dan verifikasi data calon penerima KIP Kuliah.")
 
@@ -593,6 +748,13 @@ elif menu == "Portal Operator":
 
 
 elif menu == "Portal Admin":
+
+    if (
+        st.session_state.user_login is None
+        or st.session_state.user_login["role"] != "admin"
+    ):
+        st.error("Akses ditolak! Halaman ini khusus Administrator.")
+        st.stop()
 
     st.title("🛡️ Portal Administrator")
     st.write(
