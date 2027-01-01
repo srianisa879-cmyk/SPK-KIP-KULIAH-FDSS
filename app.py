@@ -1877,59 +1877,6 @@ elif menu == "Portal Admin":
 
                     df_perbandingan_metode = pd.DataFrame(hasil_saw)
 
-                    
-                        # =====================================
-                        # 12. CONTOH RANK REVERSAL
-                        # =====================================
-
-                        st.divider()
-                        st.subheader("🔄 Contoh Rank Reversal")
-
-                        pasangan_reversal = []
-
-                        for i in range(len(df_perbandingan_metode)):
-                            for j in range(i + 1, len(df_perbandingan_metode)):
-
-                                a = df_perbandingan_metode.iloc[i]
-                                b = df_perbandingan_metode.iloc[j]
-
-                                # Urutan kandidat berbeda antara FDSS dan SAW
-                                if (
-                                    (a["peringkat_fdss"] < b["peringkat_fdss"]
-                                     and a["peringkat_saw"] > b["peringkat_saw"])
-                                    or
-                                    (a["peringkat_fdss"] > b["peringkat_fdss"]
-                                     and a["peringkat_saw"] < b["peringkat_saw"])
-                                ):
-                                    pasangan_reversal.append({
-                                        "Kandidat A": a["nama_siswa"],
-                                        "Peringkat FDSS A": a["peringkat_fdss"],
-                                        "Peringkat SAW A": a["peringkat_saw"],
-                                        "Kandidat B": b["nama_siswa"],
-                                        "Peringkat FDSS B": b["peringkat_fdss"],
-                                        "Peringkat SAW B": b["peringkat_saw"]
-                                    })
-
-                        if pasangan_reversal:
-                            df_reversal = pd.DataFrame(pasangan_reversal)
-
-                            st.write(
-                                "Berikut dua contoh pasangan kandidat "
-                                "yang memiliki urutan berbeda antara FDSS dan SAW."
-                            )
-
-                            st.dataframe(
-                                df_reversal.head(2),
-                                use_container_width=True,
-                                hide_index=True
-                            )
-                        else:
-                            st.info(
-                                "Tidak ditemukan pasangan kandidat "
-                                "dengan urutan berbeda antara FDSS dan SAW."
-                            )
-
-
                     if not df_perbandingan_metode.empty:
 
                         # Peringkat SAW
@@ -2021,5 +1968,55 @@ elif menu == "Portal Admin":
             st.error(
                 f"Terjadi kesalahan pada What-If Analysis: {e}"
             )
+
+        
+                        # =====================================
+                        # 12. CONTOH RANK REVERSAL
+                        # =====================================
+
+                        st.divider()
+                        st.subheader("🔄 Contoh Rank Reversal")
+
+                        pasangan_reversal = []
+
+                        for i in range(len(df_perbandingan_metode)):
+                            for j in range(i + 1, len(df_perbandingan_metode)):
+
+                                a = df_perbandingan_metode.iloc[i]
+                                b = df_perbandingan_metode.iloc[j]
+
+                                if (
+                                    (a["peringkat_fdss"] < b["peringkat_fdss"]
+                                     and a["peringkat_saw"] > b["peringkat_saw"])
+                                    or
+                                    (a["peringkat_fdss"] > b["peringkat_fdss"]
+                                     and a["peringkat_saw"] < b["peringkat_saw"])
+                                ):
+                                    pasangan_reversal.append({
+                                        "Kandidat A": a["nama_siswa"],
+                                        "Peringkat FDSS A": a["peringkat_fdss"],
+                                        "Peringkat SAW A": a["peringkat_saw"],
+                                        "Kandidat B": b["nama_siswa"],
+                                        "Peringkat FDSS B": b["peringkat_fdss"],
+                                        "Peringkat SAW B": b["peringkat_saw"]
+                                    })
+
+                        if pasangan_reversal:
+                            st.write(
+                                "Ditemukan pasangan kandidat dengan "
+                                "urutan berbeda antara FDSS dan SAW."
+                            )
+
+                            st.dataframe(
+                                pd.DataFrame(pasangan_reversal).head(2),
+                                use_container_width=True,
+                                hide_index=True
+                            )
+                        else:
+                            st.info(
+                                "Tidak ditemukan pasangan kandidat "
+                                "dengan urutan berbeda antara FDSS dan SAW."
+                            )
+
         
         conn.close()
