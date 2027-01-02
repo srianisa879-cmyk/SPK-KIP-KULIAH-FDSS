@@ -2014,17 +2014,15 @@ elif menu == "Portal Admin":
             st.error(
                 f"Terjadi kesalahan pada What-If Analysis: {e}"
             )
+        # =====================================
+        # 13. EXECUTIVE SUMMARY
+        # =====================================
 
+        st.divider()
+        st.subheader("📑 Executive Summary")
 
-# =====================================
-# 13. EXECUTIVE SUMMARY
-# =====================================
-
-st.divider()
-st.subheader("📑 Executive Summary")
-
-st.markdown("""
-### Sistem Pendukung Keputusan Penerimaan KIP Kuliah Menggunakan Metode FDSS
+        st.markdown("""
+## Sistem Pendukung Keputusan Penerimaan KIP Kuliah Menggunakan Metode FDSS
 
 Sistem Pendukung Keputusan Penerimaan KIP Kuliah menggunakan metode Fuzzy Decision Support System (FDSS) dikembangkan untuk membantu proses evaluasi dan penentuan calon penerima bantuan pendidikan di Universitas Lembah Dempo. Sistem ini menerapkan metode Fuzzy Inference System Mamdani dengan proses defuzzifikasi centroid untuk menghasilkan penilaian berdasarkan beberapa dimensi, yaitu administrasi dan DTSEN, kondisi ekonomi orang tua, kondisi rumah dan sanitasi, serta kondisi pendukung lainnya. Berdasarkan simulasi terhadap 80 data pendaftar, diperoleh 64 kandidat yang memenuhi persyaratan untuk mengikuti pemeringkatan dan 16 kandidat yang gugur secara administratif.
 
@@ -2033,7 +2031,6 @@ Analisis sensitivitas dilakukan melalui tiga skenario perubahan bobot, yaitu pen
 Selain analisis sensitivitas, dilakukan perbandingan antara metode FDSS dan Simple Additive Weighting (SAW). Dalam pengujian ini, SAW menggunakan empat dimensi penilaian dengan bobot yang sama, yaitu masing-masing sebesar 25%. Perbandingan menghasilkan perbedaan urutan peringkat pada sejumlah pasangan kandidat, yang ditunjukkan melalui dua contoh Rank Reversal. Temuan ini memperlihatkan bahwa pendekatan agregasi yang berbeda dapat menghasilkan urutan prioritas kandidat yang berbeda pula. Perbandingan tersebut menggunakan nilai empat dimensi yang dihasilkan dari evaluasi FDSS sebagai dasar perhitungan SAW.
 
 Berdasarkan hasil pengujian, sistem FDSS dapat digunakan sebagai alat bantu untuk mendukung proses evaluasi, pemeringkatan, dan transparansi seleksi calon penerima KIP Kuliah. Pihak universitas disarankan menggunakan hasil sistem sebagai bahan pertimbangan dalam pengambilan keputusan, dengan tetap melakukan verifikasi dokumen dan pemeriksaan administratif terhadap setiap calon penerima. Penetapan akhir hendaknya tetap dilakukan oleh pihak berwenang sesuai ketentuan program KIP Kuliah yang berlaku, sehingga keputusan yang dihasilkan dapat dipertanggungjawabkan secara objektif dan transparan.
-""")
+        """)
 
-        
         conn.close()
