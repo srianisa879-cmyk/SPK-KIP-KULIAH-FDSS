@@ -1373,28 +1373,121 @@ elif menu == "Portal Admin":
 
                         if cursor.rowcount > 0:
                             jumlah_berhasil += 1
+                        
+                         # Pastikan seluruh evaluasi berhasil
+                    if jumlah_berhasil != len(data_batch):
+                        raise ValueError(
+                            "Sinkronisasi dibatalkan karena "
+                            "tidak semua evaluasi berhasil diperbarui."
+                        )
 
+                    # ==========================================
+                    # SINKRONISASI REKOMENDASI CALON PENERIMA
+                    # ==========================================
+
+                    # Mengambil 16 kandidat terbaik yang tidak gugur
+                    data_rekomendasi = pd.read_sql_query(
+                        """
+                        SELECT
+                            p.no_pendaftaran,
+                            p.nama_siswa,
+                            p.prodi,
+                            h.indeks_fuzzy
+                        FROM hasil_evaluasi_fdss h
+                        INNER JOIN calon_pendaftar p
+                            ON h.no_pendaftaran = p.no_pendaftaran
+                        WHERE COALESCE(h.flag_gugur, 1) = 0
+                        ORDER BY
+                            h.indeks_fuzzy DESC,
+                            p.no_pendaftaran ASC
+                        LIMIT 16
+                        """,
+                        conn
+                    )
+
+                    if data_rekomendasi.empty:
+                        raise ValueError(
+                            "Tidak ada kandidat yang memenuhi syarat "
+                            "untuk dijadikan rekomendasi."
+                        )
+
+                    # Memasukkan atau memperbarui 16 rekomendasi
+                    for peringkat, (_, kandidat) in enumerate(
+                        data_rekomendasi.iterrows(),
+                        start=1
+                    ):
+                        conn.execute(
+                            """
+                            INSERT INTO calon_penerima (
+                                no_pendaftaran,
+                                nama_siswa,
+                                prodi,
+                                indeks_fuzzy,
+                                peringkat_prodi,
+                                tanggal_nominasi,
+                                status_rekomendasi
+                            )
+                            VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP, ?)
+
+                            ON CONFLICT(no_pendaftaran)
+                            DO UPDATE SET
+                                nama_siswa = excluded.nama_siswa,
+                                prodi = excluded.prodi,
+                                indeks_fuzzy = excluded.indeks_fuzzy,
+                                peringkat_prodi = excluded.peringkat_prodi
+                            """,
+                            (
+                                kandidat["no_pendaftaran"],
+                                kandidat["nama_siswa"],
+                                kandidat["prodi"],
+                                float(kandidat["indeks_fuzzy"]),
+                                peringkat,
+                                "Direkomendasikan"
+                            )
+                        )
+
+                    # Menghapus nominasi lama yang tidak lagi masuk
+                    # 16 besar, kecuali kandidat yang sudah memiliki SK.
+                    daftar_nomor = data_rekomendasi[
+                        "no_pendaftaran"
+                    ].tolist()
+
+                    placeholder = ",".join(
+                        ["?"] * len(daftar_nomor)
+                    )
+
+                    conn.execute(
+                        f"""
+                        DELETE FROM calon_penerima
+                        WHERE no_pendaftaran NOT IN ({placeholder})
+                        AND NOT EXISTS (
+                            SELECT 1
+                            FROM penetapan_final pf
+                            WHERE pf.no_pendaftaran =
+                                  calon_penerima.no_pendaftaran
+                        )
+                        """,
+                        daftar_nomor
+                    )
+
+                    # Simpan evaluasi dan rekomendasi bersama-sama
                     conn.commit()
 
                     st.success(
                         f"Evaluasi ulang selesai! "
-                        f"{jumlah_berhasil} dari "
-                        f"{len(data_batch)} data berhasil diperbarui."
+                        f"{jumlah_berhasil} dari {len(data_batch)} "
+                        f"data berhasil diperbarui."
                     )
 
-                    if jumlah_berhasil < len(data_batch):
-                        st.warning(
-                            "Ada data pendaftar yang belum memiliki "
-                            "baris evaluasi pada database."
-                        )
+                    st.success(
+                        f"Sinkronisasi rekomendasi berhasil! "
+                        f"{len(data_rekomendasi)} kandidat terbaik "
+                        f"telah diperbarui."
+                    )
 
             except Exception as e:
                 conn.rollback()
-
-                st.error(
-                    f"Evaluasi ulang gagal: {e}"
-                )
-
+                st.error(f"Evaluasi ulang gagal: {e}")
 
         # =====================================
         # 7. WHAT-IF ANALYSIS FDSS
