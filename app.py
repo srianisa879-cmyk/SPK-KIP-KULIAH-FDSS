@@ -1056,23 +1056,26 @@ elif menu == "Portal Admin":
             hide_index=True
         )
 
-        # =====================================
+               # =====================================
         # EKSPOR DAFTAR NOMINASI CALON PENERIMA
         # =====================================
 
         st.subheader("📥 Ekspor Daftar Nominasi")
 
-        data_ekspor = calon_penerima.copy()
+        data_ekspor = penerima.copy()
 
         # Unduh Excel
-        file_excel = data_ekspor.to_excel(
+        buffer_excel = BytesIO()
+
+        data_ekspor.to_excel(
+            buffer_excel,
             index=False,
             engine="openpyxl"
         )
 
         st.download_button(
             label="📊 Download Excel",
-            data=file_excel,
+            data=buffer_excel.getvalue(),
             file_name="Daftar_Nominasi_KIP_Kuliah.xlsx",
             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         )
@@ -1089,24 +1092,9 @@ elif menu == "Portal Admin":
             mime="text/csv"
         )
 
-        buffer_excel = BytesIO()
-
-data_ekspor.to_excel(
-    buffer_excel,
-    index=False,
-    engine="openpyxl"
-)
-
-st.download_button(
-    label="📊 Download Excel",
-    data=buffer_excel.getvalue(),
-    file_name="Daftar_Nominasi_KIP_Kuliah.xlsx",
-    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-)
-
+        st.divider()
         st.divider()
 
-       
         # =====================================
         # 5. PENETAPAN FINAL CALON PENERIMA
         # =====================================
