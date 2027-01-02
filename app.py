@@ -357,43 +357,52 @@ elif menu == "Portal Publik":
 
     conn = get_public_connection()
 
+    
     # 1. Statistik pendaftar
-    total = pd.read_sql_query(
-        "SELECT COUNT(*) AS jumlah FROM calon_pendaftar",
-        conn
-    ).iloc[0]["jumlah"]
+    # Mengambil angka agregat dari database operasional
 
-    belum = pd.read_sql_query(
-        """
-        SELECT COUNT(*) AS jumlah
-        FROM calon_pendaftar
-        WHERE status_verifikasi IS NULL
-        OR status_verifikasi = ''
-        OR status_verifikasi IN (
-            'Belum Diverifikasi',
-            'Menunggu Verifikasi'
-        )
-        """,
-        conn
-    ).iloc[0]["jumlah"]
+    if not os.path.exists(OPERATIONAL_DB_PATH):
+        st.error("Database operasional belum tersedia.")
+        st.stop()
 
-    sudah = pd.read_sql_query(
-        """
-        SELECT COUNT(*) AS jumlah
-        FROM calon_pendaftar
-        WHERE status_verifikasi = 'Terverifikasi'
-        """,
-        conn
-    ).iloc[0]["jumlah"]
+    conn_status = get_operational_connection()
 
-    perbaikan = pd.read_sql_query(
-        """
-        SELECT COUNT(*) AS jumlah
-        FROM calon_pendaftar
-        WHERE status_verifikasi = 'Perlu Perbaikan'
-        """,
-        conn
-    ).iloc[0]["jumlah"]
+    try:
+        statistik = conn_status.execute("""
+            SELECT
+                COUNT(*) AS total,
+
+                SUM(CASE
+                    WHEN status_verifikasi IS NULL
+                    OR status_verifikasi = ''
+                    OR status_verifikasi IN (
+                        'Belum Diverifikasi',
+                        'Menunggu Verifikasi'
+                    )
+                    THEN 1 ELSE 0
+                END) AS belum,
+
+                SUM(CASE
+                    WHEN status_verifikasi = 'Terverifikasi'
+                    THEN 1 ELSE 0
+                END) AS sudah,
+
+                SUM(CASE
+                    WHEN status_verifikasi = 'Perlu Perbaikan'
+                    THEN 1 ELSE 0
+                END) AS perbaikan
+
+            FROM calon_pendaftar
+        """).fetchone()
+
+        total = statistik[0] or 0
+        belum = statistik[1] or 0
+        sudah = statistik[2] or 0
+        perbaikan = statistik[3] or 0
+
+    finally:
+        conn_status.close()
+
 
     col1, col2, col3, col4 = st.columns(4)
 
