@@ -18,58 +18,80 @@ st.set_page_config(
     layout="wide"
 )
 
+
 # ==========================================
-# TEMA VISUAL — ELEGANT LAVENDER ACADEMIC
+# TEMA VISUAL LAVENDER & EMAS
 # ==========================================
+
 st.markdown("""
 <style>
 :root {
-  --navy: #202B50;
-  --navy-deep: #17213D;
-  --lavender: #B9A0D9;
-  --purple: #7654A6;
-  --purple-soft: #F1EBF8;
-  --gold: #D6AD55;
-  --ink: #29243A;
-  --muted: #716B7D;
+    --lavender: #8B6BB1;
+    --lavender-dark: #49345F;
+    --lavender-soft: #F3EEF8;
+    --gold: #C9A24A;
+    --ink: #28304B;
 }
-.stApp { background: linear-gradient(180deg, #FBFAFD 0%, #F6F3FA 100%); color: var(--ink); }
-[data-testid="stHeader"] { background: rgba(251,250,253,.88); }
-.block-container { padding-top: 2rem; padding-bottom: 3rem; max-width: 1450px; }
-[data-testid="stSidebar"] { background: linear-gradient(180deg, #F0EAF7 0%, #F8F6FB 58%, #FFFFFF 100%); border-right: 1px solid #E3D9EF; }
-[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p { color: #403653; }
-[data-testid="stSidebar"] hr { border-color: #DCCFEA; }
-[data-testid="stSidebar"] .stButton button { background: var(--navy); color: white; border: 1px solid var(--navy); }
-[data-testid="stSidebar"] .stButton button:hover { background: var(--purple); border-color: var(--purple); color: white; }
-h1, h2, h3 { color: var(--navy) !important; letter-spacing: -.025em; }
-h2 { padding-bottom: .35rem; border-bottom: 2px solid #E6DDF0; }
-[data-testid="stMetric"] { background: #FFFFFF; border: 1px solid #E8E0F0; border-radius: 17px; padding: 18px 18px 15px; box-shadow: 0 5px 18px rgba(48,35,72,.055); }
-[data-testid="stMetricLabel"] { color: #71627F !important; font-weight: 650; }
-[data-testid="stMetricValue"] { color: var(--navy) !important; font-weight: 750; }
-[data-testid="stMetricDelta"] { color: var(--purple) !important; }
-.stButton button, .stFormSubmitButton button { border-radius: 11px; font-weight: 650; border: 1px solid #B9A0D9; transition: .18s ease; }
-.stButton button[kind="primary"], .stFormSubmitButton button[kind="primary"] { background: var(--navy); color: #fff; border-color: var(--navy); }
-.stButton button:hover, .stFormSubmitButton button:hover { border-color: var(--gold); color: var(--navy); box-shadow: 0 3px 12px rgba(118,84,166,.12); }
-[data-baseweb="input"] > div, [data-baseweb="textarea"] > div, [data-baseweb="select"] > div { border-radius: 10px; border-color: #D9CDE6; background: #fff; }
-[data-baseweb="input"]:focus-within > div, [data-baseweb="textarea"]:focus-within > div { border-color: var(--purple); box-shadow: 0 0 0 1px var(--purple); }
-[data-testid="stDataFrame"] { border: 1px solid #E5DCEC; border-radius: 13px; overflow: hidden; }
-[data-testid="stAlert"] { border-radius: 12px; }
-[data-testid="stExpander"] { border: 1px solid #E6DDED; border-radius: 12px; background: rgba(255,255,255,.8); }
-[data-testid="stTabs"] [role="tab"] { color: #675879; font-weight: 650; }
-[data-testid="stTabs"] [aria-selected="true"] { color: var(--purple) !important; }
-[data-testid="stTabs"] [data-baseweb="tab-highlight"] { background: var(--gold); }
-hr { border-color: #E6DDED; }
-.elegant-hero { background: linear-gradient(118deg, #182441 0%, #283B66 58%, #59447A 100%); color: #fff; padding: 2.25rem 2.4rem; border-radius: 23px; border-left: 7px solid var(--gold); box-shadow: 0 14px 32px rgba(32,43,80,.16); margin: .3rem 0 1.7rem; position: relative; overflow: hidden; }
-.elegant-hero:after { content: '✦'; position: absolute; right: 38px; top: 18px; color: rgba(214,173,85,.28); font-size: 6rem; line-height: 1; }
-.elegant-kicker { color: #E8D7A6; font-size: .78rem; letter-spacing: .13em; font-weight: 750; text-transform: uppercase; margin-bottom: .7rem; }
-.elegant-hero h1 { color: #fff !important; font-size: clamp(1.8rem, 3vw, 2.65rem); line-height: 1.15; margin: 0 0 .65rem; }
-.elegant-hero p { color: #E8EAF2; font-size: 1.02rem; max-width: 780px; margin: 0; line-height: 1.65; }
-.elegant-section { background: #F1EBF8; border: 1px solid #E3D7EF; padding: .85rem 1.1rem; border-radius: 12px; margin: .8rem 0 1rem; color: #403653; font-weight: 700; }
-.elegant-foot { color: #81788D; font-size: .82rem; text-align: center; padding: 1.4rem 0 .3rem; border-top: 1px solid #E8E0F0; margin-top: 2rem; }
-@media (max-width: 700px) { .block-container { padding-left: 1rem; padding-right: 1rem; } .elegant-hero { padding: 1.5rem; } .elegant-hero:after { right: 15px; font-size: 3.5rem; } }
+.stApp {
+    background: linear-gradient(135deg, #FCFAFE 0%, #F7F3FA 52%, #FFFDF8 100%);
+    color: var(--ink);
+}
+[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #F4EFF9 0%, #FBF9FD 72%, #FFFDF8 100%);
+    border-right: 1px solid #E5DCEC;
+}
+[data-testid="stSidebar"] h1,
+[data-testid="stSidebar"] h2,
+[data-testid="stSidebar"] h3 { color: var(--lavender-dark); }
+[data-testid="stMetric"] {
+    background: #FFFFFF;
+    border: 1px solid #E8E0EF;
+    border-bottom: 3px solid var(--gold);
+    border-radius: 16px;
+    padding: 16px 18px;
+    box-shadow: 0 5px 18px rgba(73, 52, 95, 0.06);
+}
+[data-testid="stMetricLabel"] { color: #766783; }
+[data-testid="stMetricValue"] { color: var(--ink); }
+.stButton > button, .stDownloadButton > button {
+    border-radius: 11px;
+    border: 1px solid #BCA8D1;
+    background: #FFFFFF;
+    color: #49345F;
+    font-weight: 600;
+}
+.stButton > button:hover, .stDownloadButton > button:hover {
+    border-color: #C9A24A;
+    color: #49345F;
+    background: #FBF7EF;
+}
+[data-testid="stForm"] {
+    border: 1px solid #E8E0EF;
+    border-radius: 14px;
+    background: rgba(255,255,255,.78);
+}
+hr { border-color: #E7DEED; }
+.analytics-hero {
+    padding: 25px 28px;
+    border-radius: 20px;
+    color: white;
+    background: linear-gradient(115deg, #49345F 0%, #765B94 65%, #A68AB8 100%);
+    border-left: 6px solid #D5B45F;
+    box-shadow: 0 12px 28px rgba(73,52,95,.13);
+    margin: 8px 0 22px 0;
+}
+.analytics-hero h2 { color: white; margin: 0 0 7px 0; }
+.analytics-hero p { color: #F2EAF8; margin: 0; }
+.analytics-note {
+    background: #F5F0F9;
+    border: 1px solid #E5D9EF;
+    border-radius: 12px;
+    padding: 12px 15px;
+    color: #59466B;
+    margin: 8px 0 18px 0;
+}
 </style>
 """, unsafe_allow_html=True)
-
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -88,6 +110,187 @@ def get_public_connection():
 
 def get_operational_connection():
     return sqlite3.connect(OPERATIONAL_DB_PATH)
+
+
+# ==========================================
+# DATA ANALITIK AGREGAT (TANPA IDENTITAS)
+# ==========================================
+
+ANALYTICS_PALETTE = [
+    "#6F4B8B", "#9B7DB8", "#C7B2D8", "#D1AE59",
+    "#8E789F", "#B7A2C8", "#E1D4EA", "#A98B45"
+]
+
+
+def load_analytics_data():
+    """Mengambil kolom analitik saja; tidak mengambil NIK/nama/nomor pendaftaran."""
+    if not os.path.exists(OPERATIONAL_DB_PATH):
+        return pd.DataFrame()
+
+    conn = get_operational_connection()
+    try:
+        return pd.read_sql_query("""
+            SELECT
+                p.prodi,
+                p.desil_dtsen,
+                p.jarak_pusat_kota_km,
+                p.penghasilan_ayah,
+                h.skor_pakar,
+                h.indeks_fuzzy,
+                h.kategori_keputusan,
+                h.flag_gugur
+            FROM calon_pendaftar p
+            LEFT JOIN hasil_evaluasi_fdss h
+                ON p.no_pendaftaran = h.no_pendaftaran
+        """, conn)
+    finally:
+        conn.close()
+
+
+def render_public_analytics():
+    """Menampilkan delapan visualisasi statistik dari data agregat FDSS."""
+    st.markdown("""
+    <div class="analytics-hero">
+      <h2>✦ Pusat Analitik & Visualisasi FDSS</h2>
+      <p>Eksplorasi statistik pendaftar, hasil evaluasi, dan karakteristik data seleksi.</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    df = load_analytics_data()
+    if df.empty:
+        st.info("Data analitik belum tersedia. Pastikan database operasional dan hasil evaluasi sudah tersedia.")
+        return
+
+    for col in ["skor_pakar", "indeks_fuzzy", "jarak_pusat_kota_km"]:
+        if col in df.columns:
+            df[col] = pd.to_numeric(df[col], errors="coerce")
+    df["desil_dtsen"] = df["desil_dtsen"].fillna("Tidak tersedia").astype(str)
+    df["prodi"] = df["prodi"].fillna("Tidak tersedia").astype(str)
+    df["kategori_keputusan"] = df["kategori_keputusan"].fillna("Belum Dievaluasi").astype(str)
+
+    st.markdown("<div class='analytics-note'>Visualisasi dihitung dari data agregat. Identitas pendaftar, NIK, dan nomor pendaftaran tidak ditampilkan pada bagian analitik publik.</div>", unsafe_allow_html=True)
+
+    # Ringkasan analitik
+    total_data = len(df)
+    jumlah_dinilai = int(df["indeks_fuzzy"].notna().sum())
+    rerata = df["indeks_fuzzy"].mean()
+    jumlah_lolos = int((pd.to_numeric(df["flag_gugur"], errors="coerce").fillna(1) == 0).sum())
+    k1, k2, k3, k4 = st.columns(4)
+    k1.metric("Data Terbaca", total_data)
+    k2.metric("Sudah Dievaluasi", jumlah_dinilai)
+    k3.metric("Rata-rata Indeks Fuzzy", "—" if pd.isna(rerata) else f"{rerata:.4f}")
+    k4.metric("Memenuhi Veto Rule", jumlah_lolos)
+
+    st.divider()
+    kiri, kanan = st.columns(2)
+
+    # 1. Distribusi program studi
+    with kiri:
+        st.markdown("#### 1. Komposisi Pendaftar per Program Studi")
+        prodi = df.groupby("prodi", dropna=False).size().reset_index(name="Jumlah")
+        fig = px.pie(prodi, names="prodi", values="Jumlah", hole=0.56,
+                     color_discrete_sequence=ANALYTICS_PALETTE)
+        fig.update_traces(textposition="inside", textinfo="percent+label")
+        fig.update_layout(margin=dict(t=15,b=10,l=5,r=5), legend_title_text="Program Studi")
+        st.plotly_chart(fig, use_container_width=True)
+
+    # 2. Sebaran desil
+    with kanan:
+        st.markdown("#### 2. Sebaran Pendaftar Berdasarkan Desil DTSEN")
+        urutan_desil = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "Tidak tersedia"]
+        desil = df["desil_dtsen"].value_counts().reindex(urutan_desil, fill_value=0).rename_axis("Desil").reset_index(name="Jumlah")
+        desil = desil[desil["Jumlah"] > 0]
+        fig = px.bar(desil, x="Desil", y="Jumlah", text="Jumlah",
+                     color="Jumlah", color_continuous_scale=["#E8DFF0", "#765B94", "#49345F"])
+        fig.update_traces(textposition="outside")
+        fig.update_layout(coloraxis_showscale=False, margin=dict(t=15,b=10,l=5,r=5))
+        st.plotly_chart(fig, use_container_width=True)
+
+    kiri, kanan = st.columns(2)
+
+    # 3. Histogram indeks fuzzy
+    with kiri:
+        st.markdown("#### 3. Distribusi Indeks Kelayakan Fuzzy")
+        nilai = df.dropna(subset=["indeks_fuzzy"])
+        if not nilai.empty:
+            fig = px.histogram(nilai, x="indeks_fuzzy", nbins=12,
+                               color_discrete_sequence=["#8B6BB1"])
+            fig.update_layout(xaxis_title="Indeks Fuzzy", yaxis_title="Jumlah Pendaftar",
+                              bargap=0.12, margin=dict(t=15,b=10,l=5,r=5))
+            st.plotly_chart(fig, use_container_width=True)
+        else:
+            st.info("Belum tersedia indeks fuzzy untuk divisualisasikan.")
+
+    # 4. Keputusan menurut desil
+    with kanan:
+        st.markdown("#### 4. Pemetaan Keputusan FDSS per Desil")
+        silang = df.groupby(["desil_dtsen", "kategori_keputusan"]).size().reset_index(name="Jumlah")
+        fig = px.bar(silang, x="desil_dtsen", y="Jumlah", color="kategori_keputusan",
+                     barmode="stack", color_discrete_sequence=ANALYTICS_PALETTE)
+        fig.update_layout(xaxis_title="Desil DTSEN", yaxis_title="Jumlah Pendaftar",
+                          legend_title_text="Keputusan", margin=dict(t=15,b=10,l=5,r=5))
+        st.plotly_chart(fig, use_container_width=True)
+
+    kiri, kanan = st.columns(2)
+
+    # 5. Skor pakar vs indeks fuzzy
+    with kiri:
+        st.markdown("#### 5. Hubungan Skor Pakar dan Indeks Fuzzy")
+        scatter = df.dropna(subset=["skor_pakar", "indeks_fuzzy"])
+        if not scatter.empty:
+            fig = px.scatter(scatter, x="skor_pakar", y="indeks_fuzzy",
+                             color="kategori_keputusan", color_discrete_sequence=ANALYTICS_PALETTE,
+                             labels={"skor_pakar":"Skor Pakar", "indeks_fuzzy":"Indeks Fuzzy"},
+                             hover_data={"prodi":True, "desil_dtsen":True})
+            fig.update_layout(margin=dict(t=15,b=10,l=5,r=5), legend_title_text="Keputusan")
+            st.plotly_chart(fig, use_container_width=True)
+        else:
+            st.info("Belum tersedia pasangan skor dan indeks untuk divisualisasikan.")
+
+    # 6. Box plot skor pakar per desil
+    with kanan:
+        st.markdown("#### 6. Variasi Skor Pakar per Desil")
+        box = df.dropna(subset=["skor_pakar"])
+        if not box.empty:
+            fig = px.box(box, x="desil_dtsen", y="skor_pakar", color="desil_dtsen",
+                         color_discrete_sequence=ANALYTICS_PALETTE,
+                         labels={"desil_dtsen":"Desil DTSEN", "skor_pakar":"Skor Pakar"})
+            fig.update_layout(showlegend=False, margin=dict(t=15,b=10,l=5,r=5))
+            st.plotly_chart(fig, use_container_width=True)
+        else:
+            st.info("Belum tersedia skor pakar untuk divisualisasikan.")
+
+    kiri, kanan = st.columns(2)
+
+    # 7. Jarak pusat kota
+    with kiri:
+        st.markdown("#### 7. Distribusi Jarak Pusat Kota")
+        jarak = df.dropna(subset=["jarak_pusat_kota_km"])
+        if not jarak.empty:
+            fig = px.histogram(jarak, x="jarak_pusat_kota_km", nbins=10,
+                               color_discrete_sequence=["#C9A24A"],
+                               labels={"jarak_pusat_kota_km":"Jarak (KM)"})
+            fig.update_layout(yaxis_title="Jumlah Pendaftar", margin=dict(t=15,b=10,l=5,r=5))
+            st.plotly_chart(fig, use_container_width=True)
+        else:
+            st.info("Data jarak belum tersedia.")
+
+    # 8. Penghasilan ayah terhadap kategori
+    with kanan:
+        st.markdown("#### 8. Komposisi Penghasilan Ayah dan Keputusan")
+        if "penghasilan_ayah" in df.columns and df["penghasilan_ayah"].notna().any():
+            ekonomi = df.groupby(["penghasilan_ayah", "kategori_keputusan"]).size().reset_index(name="Jumlah")
+            fig = px.bar(ekonomi, x="penghasilan_ayah", y="Jumlah", color="kategori_keputusan",
+                         barmode="stack", color_discrete_sequence=ANALYTICS_PALETTE)
+            fig.update_layout(xaxis_title="Kategori Penghasilan Ayah", yaxis_title="Jumlah Pendaftar",
+                              legend_title_text="Keputusan", margin=dict(t=15,b=10,l=5,r=5))
+            fig.update_xaxes(tickangle=-25)
+            st.plotly_chart(fig, use_container_width=True)
+        else:
+            st.info("Data penghasilan ayah belum tersedia.")
+
+    st.divider()
+    st.caption("Catatan metodologis: grafik di atas merupakan analisis deskriptif atas data yang tersimpan. Grafik tidak mengubah bobot, aturan veto, hasil evaluasi, atau keputusan resmi FDSS.")
 
 # ==========================================
 # SISTEM AUTENTIKASI PENGGUNA
@@ -142,26 +345,33 @@ def verify_login(username, password):
         conn.close()
 
 # ==========================================
-# LOGIN DAN NAVIGASI BERDASARKAN ROLE
+# HALAMAN UTAMA
 # ==========================================
 
+st.title("🎓 SPK KIP Kuliah")
+st.subheader("Universitas Lembah Dempo")
+
+st.write(
+    "Sistem Pendukung Keputusan Penerimaan "
+    "KIP Kuliah Berbasis Fuzzy Decision Support System (FDSS)."
+)
+
+st.divider()
+
+st.info(
+    "Selamat datang di Sistem Informasi KIP Kuliah. "
+    "Silakan pilih portal sesuai kebutuhan."
+)
+
+
+# ==========================================
+# LOGIN DAN NAVIGASI BERDASARKAN ROLE
+# ==========================================
 
 if "user_login" not in st.session_state:
     st.session_state.user_login = None
 
 user = st.session_state.user_login
-
-st.sidebar.markdown(
-    """
-    <div style="background:linear-gradient(145deg,#202B50,#59447A);padding:18px 16px;border-radius:16px;margin:8px 0 18px;border-bottom:4px solid #D6AD55;">
-      <div style="font-size:1.7rem;">🎓</div>
-      <div style="color:#FFFFFF;font-size:1.02rem;font-weight:800;line-height:1.35;">SPK KIP KULIAH</div>
-      <div style="color:#E7DDF1;font-size:.76rem;margin-top:5px;">UNIVERSITAS LEMBAH DEMPO</div>
-      <div style="color:#E8D7A6;font-size:.68rem;letter-spacing:.08em;margin-top:10px;">FDSS • DECISION SUPPORT SYSTEM</div>
-    </div>
-    """,
-    unsafe_allow_html=True
-)
 
 st.sidebar.divider()
 
@@ -266,17 +476,24 @@ menu = st.sidebar.selectbox(
 
 if menu == "Beranda":
 
-    st.markdown(
-        """
-        <section class="elegant-hero">
-          <div class="elegant-kicker">✦ Sistem Informasi Bantuan Pendidikan</div>
-          <h1>SPK KIP Kuliah</h1>
-          <p><strong>Universitas Lembah Dempo</strong><br>
-          Sistem Pendukung Keputusan penerimaan KIP Kuliah menggunakan metode Fuzzy Decision Support System (FDSS) untuk membantu evaluasi, pemeringkatan, dan penyajian rekomendasi secara terstruktur.</p>
-        </section>
-        """,
-        unsafe_allow_html=True
+    st.title("🏛️ SPK FDSS KIP Kuliah")
+    st.subheader(
+        "Universitas Lembah Dempo"
     )
+
+    st.write(
+        """
+        Selamat datang di Sistem Pendukung Keputusan
+        Penerimaan KIP Kuliah menggunakan metode
+        Fuzzy Decision Support System (FDSS).
+
+        Sistem ini membantu proses pengolahan data,
+        evaluasi kelayakan, dan pemberian rekomendasi
+        calon penerima KIP Kuliah.
+        """
+    )
+
+    st.divider()
 
     # Ringkasan data dari database publik
     if os.path.exists(PUBLIC_DB_PATH):
@@ -307,7 +524,7 @@ if menu == "Beranda":
     conn
 ).iloc[0]["jumlah"]
 
-        st.markdown('<div class="elegant-section">📊 Ringkasan Sistem</div>', unsafe_allow_html=True)
+        st.subheader("📊 Ringkasan Sistem")
 
         col1, col2, col3, col4 = st.columns(4)
 
@@ -318,7 +535,7 @@ if menu == "Beranda":
 
         st.divider()
 
-        st.markdown('<div class="elegant-section">📈 Distribusi Keputusan FDSS</div>', unsafe_allow_html=True)
+        st.subheader("📈 Distribusi Keputusan FDSS")
 
         distribusi = pd.read_sql_query(
             """
@@ -332,9 +549,22 @@ if menu == "Beranda":
         )
 
         if not distribusi.empty:
-            st.bar_chart(
-                distribusi.set_index("kategori_keputusan")
+            grafik_ringkasan = px.bar(
+                distribusi,
+                x="kategori_keputusan",
+                y="jumlah",
+                text="jumlah",
+                color="kategori_keputusan",
+                color_discrete_sequence=ANALYTICS_PALETTE
             )
+            grafik_ringkasan.update_traces(textposition="outside")
+            grafik_ringkasan.update_layout(
+                showlegend=False,
+                xaxis_title="Kategori Keputusan",
+                yaxis_title="Jumlah Pendaftar",
+                margin=dict(t=15, b=10, l=5, r=5)
+            )
+            st.plotly_chart(grafik_ringkasan, use_container_width=True)
 
         conn.close()
 
@@ -345,7 +575,7 @@ if menu == "Beranda":
 
     st.divider()
 
-    st.markdown('<div class="elegant-section">🧭 Fitur Utama Sistem</div>', unsafe_allow_html=True)
+    st.subheader("🧭 Fitur Utama Sistem")
 
     col1, col2 = st.columns(2)
 
@@ -374,9 +604,8 @@ if menu == "Beranda":
 
     st.divider()
 
-    st.markdown(
-        '<div class="elegant-foot">SPK FDSS KIP Kuliah · Universitas Lembah Dempo · Sistem Pendukung Keputusan Akademik</div>',
-        unsafe_allow_html=True
+    st.caption(
+        "SPK FDSS KIP Kuliah | Universitas Lembah Dempo"
     )
 
 
@@ -479,7 +708,12 @@ elif menu == "Portal Publik":
 
     st.divider()
 
-    # 3. PENCARIAN STATUS PENDAFTARAN
+    # 3. PUSAT ANALITIK DAN VISUALISASI FDSS
+    render_public_analytics()
+
+    st.divider()
+
+    # 4. PENCARIAN STATUS PENDAFTARAN
     st.subheader("🔎 Cari Status Pendaftaran")
 
     nomor = st.text_input(
