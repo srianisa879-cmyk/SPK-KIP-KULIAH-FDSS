@@ -263,93 +263,463 @@ menu = st.sidebar.selectbox(
 )
 
 
-
 if menu == "Beranda":
+
+    # ==========================================
+    # HERO BANNER — TETAP MEMPERTAHANKAN DESAIN PERTAMA
+    # ==========================================
 
     st.markdown(
         """
         <section class="elegant-hero">
-          <div class="elegant-kicker">✦ Sistem Informasi Bantuan Pendidikan</div>
+          <div class="elegant-kicker">
+            ✦ SISTEM INFORMASI BANTUAN PENDIDIKAN
+          </div>
           <h1>SPK KIP Kuliah</h1>
-          <p><strong>Universitas Lembah Dempo</strong><br>
-          Sistem Pendukung Keputusan penerimaan KIP Kuliah menggunakan metode Fuzzy Decision Support System (FDSS) untuk membantu evaluasi, pemeringkatan, dan penyajian rekomendasi secara terstruktur.</p>
+          <p>
+            <strong>Universitas Lembah Dempo</strong><br>
+            Sistem Pendukung Keputusan penerimaan KIP Kuliah
+            menggunakan metode Fuzzy Decision Support System
+            (FDSS) untuk membantu evaluasi, pemeringkatan,
+            dan penyajian rekomendasi secara terstruktur.
+          </p>
         </section>
         """,
         unsafe_allow_html=True
     )
 
-    # Ringkasan data dari database publik
-    if os.path.exists(PUBLIC_DB_PATH):
+    # ==========================================
+    # RINGKASAN SISTEM
+    # ==========================================
 
-        conn = get_public_connection()
+    st.markdown(
+        '<div class="elegant-section">📊 Ringkasan Sistem</div>',
+        unsafe_allow_html=True
+    )
 
-        total = pd.read_sql_query(
-            "SELECT COUNT(*) AS jumlah FROM calon_pendaftar",
-            conn
-        ).iloc[0]["jumlah"]
+    if not os.path.exists(OPERATIONAL_DB_PATH):
 
-        evaluasi = pd.read_sql_query(
-            "SELECT COUNT(*) AS jumlah FROM hasil_evaluasi_fdss",
-            conn
-        ).iloc[0]["jumlah"]
-
-        penerima = pd.read_sql_query(
-            "SELECT COUNT(*) AS jumlah FROM calon_penerima",
-            conn
-        ).iloc[0]["jumlah"]
-
-        gugur = pd.read_sql_query(
-    """
-    SELECT COUNT(*) AS jumlah
-    FROM hasil_evaluasi_fdss
-    WHERE kategori_keputusan = 'TIDAK MEMENUHI SYARAT'
-    """,
-    conn
-).iloc[0]["jumlah"]
-
-        st.markdown('<div class="elegant-section">📊 Ringkasan Sistem</div>', unsafe_allow_html=True)
-
-        col1, col2, col3, col4 = st.columns(4)
-
-        col1.metric("Total Pendaftar", total)
-        col2.metric("Data Dievaluasi", evaluasi)
-        col3.metric("Calon Penerima", penerima)
-        col4.metric("Gugur Administratif", gugur)
-
-        st.divider()
-
-        st.markdown('<div class="elegant-section">📈 Distribusi Keputusan FDSS</div>', unsafe_allow_html=True)
-
-        distribusi = pd.read_sql_query(
-            """
-            SELECT
-                kategori_keputusan,
-                COUNT(*) AS jumlah
-            FROM hasil_evaluasi_fdss
-            GROUP BY kategori_keputusan
-            """,
-            conn
-        )
-
-        if not distribusi.empty:
-            st.bar_chart(
-                distribusi.set_index("kategori_keputusan")
-            )
-
-        conn.close()
+        st.warning("Database operasional belum tersedia.")
 
     else:
-        st.warning(
-            "Database publik belum tersedia."
-        )
+
+        conn_home = get_operational_connection()
+
+        try:
+
+            total = conn_home.execute(
+                "SELECT COUNT(*) FROM calon_pendaftar"
+            ).fetchone()[0]
+
+            evaluasi = conn_home.execute(
+                "SELECT COUNT(*) FROM hasil_evaluasi_fdss"
+            ).fetchone()[0]
+
+            penerima = conn_home.execute(
+                "SELECT COUNT(*) FROM calon_penerima"
+            ).fetchone()[0]
+
+            gugur = conn_home.execute(
+                """
+                SELECT COUNT(*)
+                FROM hasil_evaluasi_fdss
+                WHERE kategori_keputusan =
+                'TIDAK MEMENUHI SYARAT'
+                """
+            ).fetchone()[0]
+
+            col1, col2, col3, col4 = st.columns(4)
+
+            col1.metric("Total Pendaftar", total)
+            col2.metric("Data Dievaluasi", evaluasi)
+            col3.metric("Calon Penerima", penerima)
+            col4.metric("Gugur Administratif", gugur)
+
+            st.divider()
+
+            # ==========================================
+            # MENGAMBIL DATA ANALITIK
+            # ==========================================
+
+            analitik = pd.read_sql_query(
+                """
+                SELECT
+                    p.no_pendaftaran,
+                    p.prodi,
+                    h.skor_pakar,
+                    h.indeks_fuzzy,
+                    h.kategori_keputusan,
+                    h.flag_gugur
+                FROM calon_pendaftar p
+                INNER JOIN hasil_evaluasi_fdss h
+                    ON p.no_pendaftaran = h.no_pendaftaran
+                """,
+                conn_home
+            )
+
+            verifikasi = pd.read_sql_query(
+                """
+                SELECT
+                    COALESCE(
+                        NULLIF(status_verifikasi, ''),
+                        'Belum Diverifikasi'
+                    ) AS status,
+                    COUNT(*) AS jumlah
+                FROM calon_pendaftar
+                GROUP BY status
+                """,
+                conn_home
+            )
+
+        finally:
+            conn_home.close()
+
+        # ==========================================
+        # MEMBERSIHKAN DATA ANALITIK
+        # ==========================================
+
+        if not analitik.empty:
+
+            analitik["skor_pakar"] = pd.to_numeric(
+                analitik["skor_pakar"],
+                errors="coerce"
+            )
+
+            analitik["indeks_fuzzy"] = pd.to_numeric(
+                analitik["indeks_fuzzy"],
+                errors="coerce"
+            )
+
+            analitik = analitik.dropna(
+                subset=["indeks_fuzzy"]
+            )
+
+            warna_keputusan = {
+                "SANGAT LAYAK": "#7654A6",
+                "LAYAK": "#9B82C4",
+                "DIPERTIMBANGKAN": "#D6AD55",
+                "KURANG LAYAK": "#C9B8DF",
+                "TIDAK MEMENUHI SYARAT": "#8E536F"
+            }
+
+            # ==========================================
+            # JUDUL ANALITIK
+            # ==========================================
+
+            st.markdown(
+                '<div class="elegant-section">'
+                '📈 Analitik Visual & Evaluasi FDSS'
+                '</div>',
+                unsafe_allow_html=True
+            )
+
+            st.caption(
+                "Visualisasi statistik berdasarkan hasil evaluasi "
+                "data pada database operasional."
+            )
+
+            # ==========================================
+            # GRAFIK 1 DAN 2
+            # ==========================================
+
+            kolom1, kolom2 = st.columns(2)
+
+            with kolom1:
+
+                st.subheader("1. Distribusi Keputusan FDSS")
+
+                distribusi = (
+                    analitik["kategori_keputusan"]
+                    .fillna("Belum Dikategorikan")
+                    .value_counts()
+                    .rename_axis("Kategori")
+                    .reset_index(name="Jumlah")
+                )
+
+                fig1 = px.pie(
+                    distribusi,
+                    names="Kategori",
+                    values="Jumlah",
+                    hole=0.58,
+                    color="Kategori",
+                    color_discrete_map=warna_keputusan
+                )
+
+                fig1.update_traces(
+                    textposition="inside",
+                    textinfo="percent+label"
+                )
+
+                fig1.update_layout(
+                    height=390,
+                    margin=dict(t=25, b=20, l=10, r=10),
+                    legend_title_text="Kategori Keputusan"
+                )
+
+                st.plotly_chart(
+                    fig1,
+                    use_container_width=True
+                )
+
+            with kolom2:
+
+                st.subheader("2. Sebaran Pendaftar per Prodi")
+
+                distribusi_prodi = (
+                    analitik["prodi"]
+                    .fillna("Tidak Diketahui")
+                    .value_counts()
+                    .rename_axis("Program Studi")
+                    .reset_index(name="Jumlah")
+                )
+
+                fig2 = px.bar(
+                    distribusi_prodi,
+                    x="Program Studi",
+                    y="Jumlah",
+                    text="Jumlah",
+                    color="Jumlah",
+                    color_continuous_scale=[
+                        "#E8DDF3",
+                        "#B9A0D9",
+                        "#7654A6",
+                        "#202B50"
+                    ]
+                )
+
+                fig2.update_traces(
+                    textposition="outside"
+                )
+
+                fig2.update_layout(
+                    height=390,
+                    showlegend=False,
+                    coloraxis_showscale=False,
+                    margin=dict(t=25, b=20, l=10, r=10)
+                )
+
+                st.plotly_chart(
+                    fig2,
+                    use_container_width=True
+                )
+
+            st.divider()
+
+            # ==========================================
+            # GRAFIK 3 DAN 4
+            # ==========================================
+
+            kolom3, kolom4 = st.columns(2)
+
+            with kolom3:
+
+                st.subheader("3. Distribusi Indeks Kelayakan Fuzzy")
+
+                fig3 = px.histogram(
+                    analitik,
+                    x="indeks_fuzzy",
+                    nbins=12,
+                    color_discrete_sequence=["#7654A6"]
+                )
+
+                fig3.update_layout(
+                    height=370,
+                    xaxis_title="Indeks Fuzzy",
+                    yaxis_title="Jumlah Pendaftar",
+                    margin=dict(t=25, b=20, l=10, r=10)
+                )
+
+                st.plotly_chart(
+                    fig3,
+                    use_container_width=True
+                )
+
+            with kolom4:
+
+                st.subheader("4. Skor Pakar vs Indeks Fuzzy")
+
+                data_scatter = analitik.dropna(
+                    subset=["skor_pakar", "indeks_fuzzy"]
+                )
+
+                if not data_scatter.empty:
+
+                    fig4 = px.scatter(
+                        data_scatter,
+                        x="skor_pakar",
+                        y="indeks_fuzzy",
+                        color="kategori_keputusan",
+                        color_discrete_map=warna_keputusan,
+                        hover_data={
+                            "no_pendaftaran": False,
+                            "skor_pakar": ":.0f",
+                            "indeks_fuzzy": ":.4f"
+                        }
+                    )
+
+                    fig4.update_layout(
+                        height=370,
+                        xaxis_title="Total Skor Pakar",
+                        yaxis_title="Indeks Kelayakan Fuzzy",
+                        margin=dict(t=25, b=20, l=10, r=10),
+                        legend_title_text="Kategori"
+                    )
+
+                    st.plotly_chart(
+                        fig4,
+                        use_container_width=True
+                    )
+
+                else:
+
+                    st.info(
+                        "Data skor pakar belum tersedia."
+                    )
+
+            st.divider()
+
+            # ==========================================
+            # GRAFIK 5 DAN 6
+            # ==========================================
+
+            kolom5, kolom6 = st.columns(2)
+
+            with kolom5:
+
+                st.subheader("5. Indeks Fuzzy per Program Studi")
+
+                data_box = analitik.dropna(
+                    subset=["prodi", "indeks_fuzzy"]
+                )
+
+                fig5 = px.box(
+                    data_box,
+                    x="prodi",
+                    y="indeks_fuzzy",
+                    color="prodi",
+                    color_discrete_sequence=[
+                        "#7654A6",
+                        "#9B82C4",
+                        "#D6AD55",
+                        "#B9A0D9",
+                        "#59447A"
+                    ]
+                )
+
+                fig5.update_layout(
+                    height=370,
+                    showlegend=False,
+                    xaxis_title="Program Studi",
+                    yaxis_title="Indeks Fuzzy",
+                    margin=dict(t=25, b=20, l=10, r=10)
+                )
+
+                st.plotly_chart(
+                    fig5,
+                    use_container_width=True
+                )
+
+            with kolom6:
+
+                st.subheader("6. Status Verifikasi Pendaftar")
+
+                if not verifikasi.empty:
+
+                    fig6 = px.bar(
+                        verifikasi,
+                        x="status",
+                        y="jumlah",
+                        text="jumlah",
+                        color="status",
+                        color_discrete_sequence=[
+                            "#7654A6",
+                            "#D6AD55",
+                            "#9B82C4",
+                            "#59447A"
+                        ]
+                    )
+
+                    fig6.update_traces(
+                        textposition="outside"
+                    )
+
+                    fig6.update_layout(
+                        height=370,
+                        showlegend=False,
+                        xaxis_title="Status Verifikasi",
+                        yaxis_title="Jumlah Pendaftar",
+                        margin=dict(t=25, b=20, l=10, r=10)
+                    )
+
+                    st.plotly_chart(
+                        fig6,
+                        use_container_width=True
+                    )
+
+                else:
+
+                    st.info(
+                        "Data verifikasi belum tersedia."
+                    )
+
+            st.divider()
+
+            # ==========================================
+            # RINGKASAN STATISTIK AKADEMIK
+            # ==========================================
+
+            st.markdown(
+                '<div class="elegant-section">'
+                '📚 Ringkasan Statistik Akademik'
+                '</div>',
+                unsafe_allow_html=True
+            )
+
+            nilai_indeks = analitik["indeks_fuzzy"]
+
+            stat1, stat2, stat3, stat4 = st.columns(4)
+
+            stat1.metric(
+                "Rata-rata Indeks",
+                f"{nilai_indeks.mean():.4f}"
+            )
+
+            stat2.metric(
+                "Indeks Tertinggi",
+                f"{nilai_indeks.max():.4f}"
+            )
+
+            stat3.metric(
+                "Indeks Terendah",
+                f"{nilai_indeks.min():.4f}"
+            )
+
+            stat4.metric(
+                "Jumlah Evaluasi",
+                len(analitik)
+            )
+
+        else:
+
+            st.info(
+                "Belum tersedia data evaluasi untuk ditampilkan."
+            )
+
+    # ==========================================
+    # FITUR UTAMA SISTEM
+    # ==========================================
 
     st.divider()
 
-    st.markdown('<div class="elegant-section">🧭 Fitur Utama Sistem</div>', unsafe_allow_html=True)
+    st.markdown(
+        '<div class="elegant-section">🧭 Fitur Utama Sistem</div>',
+        unsafe_allow_html=True
+    )
 
     col1, col2 = st.columns(2)
 
     with col1:
+
         st.info(
             "**Portal Publik**\n\n"
             "Melihat informasi dan hasil keputusan sistem."
@@ -361,6 +731,7 @@ if menu == "Beranda":
         )
 
     with col2:
+
         st.info(
             "**Portal Operator**\n\n"
             "Mengelola dan memverifikasi data pendaftar."
@@ -372,12 +743,14 @@ if menu == "Beranda":
             "dan penetapan final."
         )
 
-    st.divider()
-
     st.markdown(
-        '<div class="elegant-foot">SPK FDSS KIP Kuliah · Universitas Lembah Dempo · Sistem Pendukung Keputusan Akademik</div>',
+        '<div class="elegant-foot">'
+        'SPK FDSS KIP Kuliah · Universitas Lembah Dempo '
+        '· Sistem Pendukung Keputusan Akademik'
+        '</div>',
         unsafe_allow_html=True
     )
+
 
 
 elif menu == "Portal Publik":
