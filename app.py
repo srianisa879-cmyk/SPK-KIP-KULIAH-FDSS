@@ -1247,6 +1247,120 @@ elif menu == "Portal Admin":
                 hide_index=True
             )
 
+        
+        # =====================================
+        # 7. BATCH RE-EVALUATION FDSS
+        # =====================================
+
+        st.divider()
+        st.subheader("🔄 Evaluasi Ulang Seluruh Data")
+
+        st.write(
+            "Administrator dapat menjalankan evaluasi ulang "
+            "seluruh pendaftar menggunakan konfigurasi bobot "
+            "FDSS terbaru."
+        )
+
+        if st.button("Jalankan Evaluasi Ulang Seluruh Data"):
+
+            try:
+                # Membaca konfigurasi FDSS
+                config_path = os.path.join(
+                    BASE_DIR,
+                    "rules_config.json"
+                )
+
+                cfg_batch = load_rules(config_path)
+
+                # Mengambil seluruh data pendaftar
+                data_batch = pd.read_sql_query(
+                    "SELECT * FROM calon_pendaftar",
+                    conn
+                )
+
+                if data_batch.empty:
+                    st.warning(
+                        "Belum ada data pendaftar untuk dievaluasi."
+                    )
+
+                else:
+                    # Menyesuaikan nama kolom database
+                    # dengan format yang dibutuhkan FDSS Engine
+                    data_batch = data_batch.rename(columns={
+                        "aktif_dtsen": "Aktif DTSEN",
+                        "desil_dtsen": "Desil DTSEN",
+                        "no_kip": "No. KIP",
+                        "no_kks": "No. KKS",
+                        "pekerjaan_ayah": "Pekerjaan Ayah",
+                        "pekerjaan_ibu": "Pekerjaan Ibu",
+                        "penghasilan_ayah": "Penghasilan Ayah",
+                        "penghasilan_ibu": "Penghasilan Ibu",
+                        "kepemilikan_rumah": "Kepemilikan Rumah",
+                        "sumber_listrik": "Sumber Listrik",
+                        "luas_tanah": "Luas Tanah",
+                        "luas_bangunan": "Luas Bangunan",
+                        "sumber_air": "Sumber Air",
+                        "mck": "MCK",
+                        "prestasi_siswa": "Prestasi Siswa",
+                        "jumlah_tanggungan": "Jumlah Tanggungan",
+                        "jarak_pusat_kota_km": "Jarak Pusat Kota (KM)"
+                    })
+
+                    jumlah_berhasil = 0
+
+                    # Memulai transaksi database
+                    for _, baris in data_batch.iterrows():
+
+                        hasil = evaluate_applicant(
+                            baris,
+                            cfg_batch
+                        )
+
+                        cursor = conn.execute(
+                            """
+                            UPDATE hasil_evaluasi_fdss
+                            SET
+                                skor_pakar = ?,
+                                indeks_fuzzy = ?,
+                                kategori_keputusan = ?,
+                                flag_gugur = ?,
+                                evaluated_at = CURRENT_TIMESTAMP
+                            WHERE no_pendaftaran = ?
+                            """,
+                            (
+                                hasil["Skor_Pakar"],
+                                hasil["Indeks_Fuzzy"],
+                                hasil["Kategori_Keputusan"],
+                                int(bool(hasil["Flag_Gugur"])),
+                                baris["no_pendaftaran"]
+                            )
+                        )
+
+                        if cursor.rowcount > 0:
+                            jumlah_berhasil += 1
+
+                    conn.commit()
+
+                    st.success(
+                        f"Evaluasi ulang selesai! "
+                        f"{jumlah_berhasil} dari "
+                        f"{len(data_batch)} data berhasil diperbarui."
+                    )
+
+                    if jumlah_berhasil < len(data_batch):
+                        st.warning(
+                            "Ada data pendaftar yang belum memiliki "
+                            "baris evaluasi pada database."
+                        )
+
+            except Exception as e:
+                conn.rollback()
+
+                st.error(
+                    f"Evaluasi ulang gagal: {e}"
+                )
+
+
         # =====================================
         # 7. WHAT-IF ANALYSIS FDSS
         # =====================================
