@@ -18,6 +18,59 @@ st.set_page_config(
     layout="wide"
 )
 
+# ==========================================
+# TEMA VISUAL — ELEGANT LAVENDER ACADEMIC
+# ==========================================
+st.markdown("""
+<style>
+:root {
+  --navy: #202B50;
+  --navy-deep: #17213D;
+  --lavender: #B9A0D9;
+  --purple: #7654A6;
+  --purple-soft: #F1EBF8;
+  --gold: #D6AD55;
+  --ink: #29243A;
+  --muted: #716B7D;
+}
+.stApp { background: linear-gradient(180deg, #FBFAFD 0%, #F6F3FA 100%); color: var(--ink); }
+[data-testid="stHeader"] { background: rgba(251,250,253,.88); }
+.block-container { padding-top: 2rem; padding-bottom: 3rem; max-width: 1450px; }
+[data-testid="stSidebar"] { background: linear-gradient(180deg, #F0EAF7 0%, #F8F6FB 58%, #FFFFFF 100%); border-right: 1px solid #E3D9EF; }
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p { color: #403653; }
+[data-testid="stSidebar"] hr { border-color: #DCCFEA; }
+[data-testid="stSidebar"] .stButton button { background: var(--navy); color: white; border: 1px solid var(--navy); }
+[data-testid="stSidebar"] .stButton button:hover { background: var(--purple); border-color: var(--purple); color: white; }
+h1, h2, h3 { color: var(--navy) !important; letter-spacing: -.025em; }
+h2 { padding-bottom: .35rem; border-bottom: 2px solid #E6DDF0; }
+[data-testid="stMetric"] { background: #FFFFFF; border: 1px solid #E8E0F0; border-radius: 17px; padding: 18px 18px 15px; box-shadow: 0 5px 18px rgba(48,35,72,.055); }
+[data-testid="stMetricLabel"] { color: #71627F !important; font-weight: 650; }
+[data-testid="stMetricValue"] { color: var(--navy) !important; font-weight: 750; }
+[data-testid="stMetricDelta"] { color: var(--purple) !important; }
+.stButton button, .stFormSubmitButton button { border-radius: 11px; font-weight: 650; border: 1px solid #B9A0D9; transition: .18s ease; }
+.stButton button[kind="primary"], .stFormSubmitButton button[kind="primary"] { background: var(--navy); color: #fff; border-color: var(--navy); }
+.stButton button:hover, .stFormSubmitButton button:hover { border-color: var(--gold); color: var(--navy); box-shadow: 0 3px 12px rgba(118,84,166,.12); }
+[data-baseweb="input"] > div, [data-baseweb="textarea"] > div, [data-baseweb="select"] > div { border-radius: 10px; border-color: #D9CDE6; background: #fff; }
+[data-baseweb="input"]:focus-within > div, [data-baseweb="textarea"]:focus-within > div { border-color: var(--purple); box-shadow: 0 0 0 1px var(--purple); }
+[data-testid="stDataFrame"] { border: 1px solid #E5DCEC; border-radius: 13px; overflow: hidden; }
+[data-testid="stAlert"] { border-radius: 12px; }
+[data-testid="stExpander"] { border: 1px solid #E6DDED; border-radius: 12px; background: rgba(255,255,255,.8); }
+[data-testid="stTabs"] [role="tab"] { color: #675879; font-weight: 650; }
+[data-testid="stTabs"] [aria-selected="true"] { color: var(--purple) !important; }
+[data-testid="stTabs"] [data-baseweb="tab-highlight"] { background: var(--gold); }
+hr { border-color: #E6DDED; }
+.elegant-hero { background: linear-gradient(118deg, #182441 0%, #283B66 58%, #59447A 100%); color: #fff; padding: 2.25rem 2.4rem; border-radius: 23px; border-left: 7px solid var(--gold); box-shadow: 0 14px 32px rgba(32,43,80,.16); margin: .3rem 0 1.7rem; position: relative; overflow: hidden; }
+.elegant-hero:after { content: '✦'; position: absolute; right: 38px; top: 18px; color: rgba(214,173,85,.28); font-size: 6rem; line-height: 1; }
+.elegant-kicker { color: #E8D7A6; font-size: .78rem; letter-spacing: .13em; font-weight: 750; text-transform: uppercase; margin-bottom: .7rem; }
+.elegant-hero h1 { color: #fff !important; font-size: clamp(1.8rem, 3vw, 2.65rem); line-height: 1.15; margin: 0 0 .65rem; }
+.elegant-hero p { color: #E8EAF2; font-size: 1.02rem; max-width: 780px; margin: 0; line-height: 1.65; }
+.elegant-section { background: #F1EBF8; border: 1px solid #E3D7EF; padding: .85rem 1.1rem; border-radius: 12px; margin: .8rem 0 1rem; color: #403653; font-weight: 700; }
+.elegant-foot { color: #81788D; font-size: .82rem; text-align: center; padding: 1.4rem 0 .3rem; border-top: 1px solid #E8E0F0; margin-top: 2rem; }
+@media (max-width: 700px) { .block-container { padding-left: 1rem; padding-right: 1rem; } .elegant-hero { padding: 1.5rem; } .elegant-hero:after { right: 15px; font-size: 3.5rem; } }
+</style>
+""", unsafe_allow_html=True)
+
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 PUBLIC_DB_PATH = os.path.join(
@@ -89,33 +142,26 @@ def verify_login(username, password):
         conn.close()
 
 # ==========================================
-# HALAMAN UTAMA
-# ==========================================
-
-st.title("🎓 SPK KIP Kuliah")
-st.subheader("Universitas Lembah Dempo")
-
-st.write(
-    "Sistem Pendukung Keputusan Penerimaan "
-    "KIP Kuliah Berbasis Fuzzy Decision Support System (FDSS)."
-)
-
-st.divider()
-
-st.info(
-    "Selamat datang di Sistem Informasi KIP Kuliah. "
-    "Silakan pilih portal sesuai kebutuhan."
-)
-
-
-# ==========================================
 # LOGIN DAN NAVIGASI BERDASARKAN ROLE
 # ==========================================
+
 
 if "user_login" not in st.session_state:
     st.session_state.user_login = None
 
 user = st.session_state.user_login
+
+st.sidebar.markdown(
+    """
+    <div style="background:linear-gradient(145deg,#202B50,#59447A);padding:18px 16px;border-radius:16px;margin:8px 0 18px;border-bottom:4px solid #D6AD55;">
+      <div style="font-size:1.7rem;">🎓</div>
+      <div style="color:#FFFFFF;font-size:1.02rem;font-weight:800;line-height:1.35;">SPK KIP KULIAH</div>
+      <div style="color:#E7DDF1;font-size:.76rem;margin-top:5px;">UNIVERSITAS LEMBAH DEMPO</div>
+      <div style="color:#E8D7A6;font-size:.68rem;letter-spacing:.08em;margin-top:10px;">FDSS • DECISION SUPPORT SYSTEM</div>
+    </div>
+    """,
+    unsafe_allow_html=True
+)
 
 st.sidebar.divider()
 
@@ -220,24 +266,17 @@ menu = st.sidebar.selectbox(
 
 if menu == "Beranda":
 
-    st.title("🏛️ SPK FDSS KIP Kuliah")
-    st.subheader(
-        "Universitas Lembah Dempo"
-    )
-
-    st.write(
+    st.markdown(
         """
-        Selamat datang di Sistem Pendukung Keputusan
-        Penerimaan KIP Kuliah menggunakan metode
-        Fuzzy Decision Support System (FDSS).
-
-        Sistem ini membantu proses pengolahan data,
-        evaluasi kelayakan, dan pemberian rekomendasi
-        calon penerima KIP Kuliah.
-        """
+        <section class="elegant-hero">
+          <div class="elegant-kicker">✦ Sistem Informasi Bantuan Pendidikan</div>
+          <h1>SPK KIP Kuliah</h1>
+          <p><strong>Universitas Lembah Dempo</strong><br>
+          Sistem Pendukung Keputusan penerimaan KIP Kuliah menggunakan metode Fuzzy Decision Support System (FDSS) untuk membantu evaluasi, pemeringkatan, dan penyajian rekomendasi secara terstruktur.</p>
+        </section>
+        """,
+        unsafe_allow_html=True
     )
-
-    st.divider()
 
     # Ringkasan data dari database publik
     if os.path.exists(PUBLIC_DB_PATH):
@@ -268,7 +307,7 @@ if menu == "Beranda":
     conn
 ).iloc[0]["jumlah"]
 
-        st.subheader("📊 Ringkasan Sistem")
+        st.markdown('<div class="elegant-section">📊 Ringkasan Sistem</div>', unsafe_allow_html=True)
 
         col1, col2, col3, col4 = st.columns(4)
 
@@ -279,7 +318,7 @@ if menu == "Beranda":
 
         st.divider()
 
-        st.subheader("📈 Distribusi Keputusan FDSS")
+        st.markdown('<div class="elegant-section">📈 Distribusi Keputusan FDSS</div>', unsafe_allow_html=True)
 
         distribusi = pd.read_sql_query(
             """
@@ -306,7 +345,7 @@ if menu == "Beranda":
 
     st.divider()
 
-    st.subheader("🧭 Fitur Utama Sistem")
+    st.markdown('<div class="elegant-section">🧭 Fitur Utama Sistem</div>', unsafe_allow_html=True)
 
     col1, col2 = st.columns(2)
 
@@ -335,8 +374,9 @@ if menu == "Beranda":
 
     st.divider()
 
-    st.caption(
-        "SPK FDSS KIP Kuliah | Universitas Lembah Dempo"
+    st.markdown(
+        '<div class="elegant-foot">SPK FDSS KIP Kuliah · Universitas Lembah Dempo · Sistem Pendukung Keputusan Akademik</div>',
+        unsafe_allow_html=True
     )
 
 
