@@ -402,8 +402,6 @@ elif menu == "Portal Publik":
     col3.metric("Terverifikasi", sudah)
     col4.metric("Perlu Perbaikan", perbaikan)
 
-    conn.close()
-
     st.divider()
 
     # 2. GRAFIK DISTRIBUSI KEPUTUSAN FDSS
