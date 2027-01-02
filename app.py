@@ -4,6 +4,7 @@ import os
 import pandas as pd
 import hashlib
 import copy
+from io import BytesIO
 from fdss_engine import evaluate_applicant, load_rules
 import plotly.express as px
 
@@ -1054,6 +1055,54 @@ elif menu == "Portal Admin":
             use_container_width=True,
             hide_index=True
         )
+
+        # =====================================
+        # EKSPOR DAFTAR NOMINASI CALON PENERIMA
+        # =====================================
+
+        st.subheader("📥 Ekspor Daftar Nominasi")
+
+        data_ekspor = calon_penerima.copy()
+
+        # Unduh Excel
+        file_excel = data_ekspor.to_excel(
+            index=False,
+            engine="openpyxl"
+        )
+
+        st.download_button(
+            label="📊 Download Excel",
+            data=file_excel,
+            file_name="Daftar_Nominasi_KIP_Kuliah.xlsx",
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        )
+
+        # Unduh CSV
+        file_csv = data_ekspor.to_csv(
+            index=False
+        ).encode("utf-8-sig")
+
+        st.download_button(
+            label="📄 Download CSV",
+            data=file_csv,
+            file_name="Daftar_Nominasi_KIP_Kuliah.csv",
+            mime="text/csv"
+        )
+
+        buffer_excel = BytesIO()
+
+data_ekspor.to_excel(
+    buffer_excel,
+    index=False,
+    engine="openpyxl"
+)
+
+st.download_button(
+    label="📊 Download Excel",
+    data=buffer_excel.getvalue(),
+    file_name="Daftar_Nominasi_KIP_Kuliah.xlsx",
+    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+)
 
         st.divider()
 
